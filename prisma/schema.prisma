@@ -1,0 +1,500 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  phone         String?   @unique
+  role          String?
+  gender        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  accounts Account[]
+  sessions Session[]
+
+  profile      Profile?
+  coachProfile CoachProfile?
+
+  clips        PerformanceClip[]
+  stats        PlayerStat[]
+  achievements Achievement[]
+
+  scoutShortlists ScoutShortlist[] @relation("ScoutShortlists")
+  scoutNotes      ScoutNote[]
+  shortlistedBy   ScoutShortlist[] @relation("ShortlistedPlayer")
+
+  academyRosters AcademyRoster[]
+
+  posts    Post[]
+  comments Comment[]
+  likes    Like[]
+
+  messagesSent     Message[] @relation("MessageSender")
+  messagesReceived Message[] @relation("MessageReceiver")
+
+  conversations ConversationParticipant[]
+
+  trialAnnouncements TrialAnnouncement[]
+  trialApplications  TrialApplication[]
+
+  subscriptions Subscription[]
+  payments      Payment[]
+
+  notifications Notification[]
+  savedSearches SavedSearch[]
+
+  aiUsageLogs AiUsageLog[]
+  adminLogs   AdminLog[]
+
+  coachStudents CoachStudent[] @relation("CoachStudents")
+
+  reportsMade     Report[] @relation("ReportsMade")
+  reportsReceived Report[] @relation("ReportsReceived")
+}
+
+model Profile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  parentId String?
+
+  username String? @unique
+  dob      DateTime?
+  state    String?
+  city     String?
+
+  playerRole      String?
+  battingStyle    String?
+  bowlingStyle    String?
+  bowlingSpeedKmh Int?
+  bio             String? @db.Text
+  coverPhoto      String?
+  isVerified      Boolean @default(false)
+
+  organization       String?
+  yearsOfExp         Int?
+  idProof            String?
+  verificationStatus String  @default("PENDING")
+
+  establishedYear Int?
+  bcciAffiliated  Boolean @default(false)
+  facilities      String? @db.Text
+
+  academyId       String?
+  academyVerified Boolean @default(false)
+
+  boostedUntil DateTime?
+
+  views Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CoachProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bio            String? @db.Text
+  specialization String?
+  certifications String? @db.Text
+  achievements   String? @db.Text
+  yearsOfExp     Int?
+  state          String?
+  city           String?
+  coverPhoto     String?
+  isVerified     Boolean @default(false)
+  verificationStatus String @default("PENDING")
+  idProof        String?
+
+  students CoachStudent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CoachStudent {
+  id       String       @id @default(cuid())
+  coachId  String
+  coach    CoachProfile @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  playerId String
+  player   User         @relation("CoachStudents", fields: [playerId], references: [id], onDelete: Cascade)
+  status   String       @default("PENDING")
+  createdAt DateTime    @default(now())
+}
+
+model PlayerStat {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  date       DateTime
+  matchType  String
+  opponent   String
+  venue      String
+  rolePlayed String
+
+  runsScored Int?
+  ballsFaced Int?
+  fours      Int?
+  sixes      Int?
+  dismissal  String?
+  battingPos Int?
+
+  oversBowled  Float?
+  maidens      Int?
+  runsConceded Int?
+  wickets      Int?
+  wides        Int?
+  noBalls      Int?
+  dots         Int?
+
+  catches   Int?
+  runOuts   Int?
+  stumpings Int?
+
+  innings1Runs      Int?
+  innings1Balls     Int?
+  innings1Fours     Int?
+  innings1Sixes     Int?
+  innings1Dismissal String?
+  innings2Runs      Int?
+  innings2Balls     Int?
+  innings2Fours     Int?
+  innings2Sixes     Int?
+  innings2Dismissal String?
+
+  innings1Overs   Float?
+  innings1Maidens Int?
+  innings1RC      Int?
+  innings1Wickets Int?
+  innings1Dots    Int?
+  innings1Wides   Int?
+  innings1NoBalls Int?
+
+  innings2Overs   Float?
+  innings2Maidens Int?
+  innings2RC      Int?
+  innings2Wickets Int?
+  innings2Dots    Int?
+  innings2Wides   Int?
+  innings2NoBalls Int?
+
+  scorecardUrl      String?
+  scorecardVerified Boolean @default(false)
+  scorecardRejectedReason String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+model PerformanceClip {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  url          String
+  thumbnail    String?
+  title        String
+  description  String? @db.Text
+  tags         String
+  matchContext String?
+  durationSeconds Int?
+  visibility   String  @default("PUBLIC")
+  views        Int     @default(0)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  posts Post[]
+}
+
+model Achievement {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  type        String
+  year        Int?
+  issuingBody String?
+  certificate String?
+  isPinned    Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ScoutShortlist {
+  id       String @id @default(cuid())
+  scoutId  String
+  scout    User   @relation("ScoutShortlists", fields: [scoutId], references: [id], onDelete: Cascade)
+  playerId String
+  player   User   @relation("ShortlistedPlayer", fields: [playerId], references: [id], onDelete: Cascade)
+  status   String @default("SAVED")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ScoutNote {
+  id       String @id @default(cuid())
+  scoutId  String
+  scout    User   @relation(fields: [scoutId], references: [id], onDelete: Cascade)
+  playerId String
+  note     String @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AcademyRoster {
+  id        String @id @default(cuid())
+  academyId String
+  academy   User   @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  playerId  String
+  status    String @default("INVITED")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Post {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  content  String? @db.Text
+  clipId   String?
+  clip     PerformanceClip? @relation(fields: [clipId], references: [id])
+  type     String  @default("TEXT")
+  imageUrl String?
+  videoUrl String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  comments Comment[]
+  likes    Like[]
+}
+
+model Comment {
+  id     String @id @default(cuid())
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  content  String @db.Text
+  parentId String?
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+  replies  Comment[] @relation("CommentReplies")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Like {
+  id     String @id @default(cuid())
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([postId, userId])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participants ConversationParticipant[]
+  messages     Message[]
+}
+
+model ConversationParticipant {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime     @default(now())
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId     String
+  receiver       User         @relation("MessageReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  content        String       @db.Text
+  status         String       @default("SENT")
+  createdAt      DateTime     @default(now())
+}
+
+model TrialAnnouncement {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String  @db.Text
+  date        DateTime
+  location    String
+  eligibility String
+  deadline    DateTime
+  applyLink   String?
+  status      String  @default("PENDING")
+
+  applications TrialApplication[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TrialApplication {
+  id       String @id @default(cuid())
+  trialId  String
+  trial    TrialAnnouncement @relation(fields: [trialId], references: [id], onDelete: Cascade)
+  playerId String
+  player   User   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  status   String @default("PENDING")
+  appliedAt DateTime @default(now())
+}
+
+model Subscription {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId           String
+  status           String   @default("ACTIVE")
+  currentPeriodEnd DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount     Int
+  currency   String   @default("INR")
+  status     String   @default("SUCCESS")
+  type       String
+  razorpayId String?
+  createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id      String @id @default(cuid())
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type    String
+  title   String
+  content String @db.Text
+  link    String?
+  isRead  Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SavedSearch {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  query        String   @db.Text
+  alertEnabled Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AiUsageLog {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feature    String
+  tokensUsed Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model AdminLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  admin     User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  action    String
+  targetId  String?
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+}
+
+model AcademyCoach {
+  id        String @id @default(cuid())
+  academyId String
+  coachId   String
+  status    String @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  reporterId  String
+  reporter    User     @relation("ReportsMade", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedId  String
+  reported    User     @relation("ReportsReceived", fields: [reportedId], references: [id], onDelete: Cascade)
+  reason      String
+  details     String?  @db.Text
+  status      String   @default("PENDING") // PENDING, REVIEWED, ACTION_TAKEN, DISMISSED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

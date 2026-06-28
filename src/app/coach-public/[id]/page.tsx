@@ -1,0 +1,107 @@
+import { prisma } from "@/lib/prisma";
+import { notFound } from "next/navigation";
+import BackButton from "@/components/ui/BackButton";
+import { Shield, MapPin, Star, CheckCircle, Award } from "lucide-react";
+import ReportButton from "@/components/ui/ReportButton";
+import { auth } from "@/auth";
+
+export default async function CoachPublicProfile({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = await params;
+  const { id } = resolvedParams;
+
+  const session = await auth();
+  const isOwner = session?.user?.id === id;
+
+  const coach = await prisma.user.findUnique({
+    where: { id, role: "COACH" },
+    include: { coachProfile: true, coachStudents: { where: { status: "ACCEPTED" } } }
+  });
+
+  if (!coach) notFound();
+
+  const cp = coach.coachProfile;
+
+  return (
+    <div className="min-h-screen bg-background pb-20">
+      {/* Cover */}
+      <div className="w-full h-48 bg-gradient-to-r from-primary/80 to-accent/80 relative">
+        {cp?.coverPhoto && <img src={cp.coverPhoto} className="w-full h-full object-cover" alt="Cover" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 -mt-16 relative z-10">
+        <BackButton />
+
+        <div className="flex items-end gap-6 mb-8">
+          <div className="w-28 h-28 rounded-full border-4 border-background bg-card overflow-hidden flex items-center justify-center text-4xl font-bold text-muted-foreground">
+            {coach.image ? <img src={coach.image} className="w-full h-full object-cover" alt={coach.name || ""} /> : coach.name?.charAt(0)}
+          </div>
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <h1 className="text-3xl font-heading font-bold text-white">{coach.name}</h1>
+              {cp?.isVerified && (
+                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#22C55E]/15 text-[#22C55E] text-xs font-bold border border-[#22C55E]/30">
+                  <CheckCircle className="w-3 h-3" /> Verified Coach
+                </span>
+              )}
+            </div>
+            <p className="text-muted-foreground flex items-center gap-1">
+              <Star className="w-4 h-4 text-[#F5C842]" /> {cp?.specialization || "Cricket Coach"}
+            </p>
+            {(cp?.city || cp?.state) && (
+              <p className="text-muted-foreground text-sm flex items-center gap-1 mt-1">
+                <MapPin className="w-3 h-3" /> {[cp.city, cp.state].filter(Boolean).join(", ")}
+              </p>
+            )}
+            {!isOwner && (
+              <div className="mt-3">
+                <ReportButton reportedUserId={coach.id} reportedUserName={coach.name || "this coach"} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="md:col-span-2 space-y-6">
+            {cp?.bio && (
+              <div className="bg-card border border-border rounded-xl p-6">
+                <h2 className="text-white font-bold mb-3">About</h2>
+                <p className="text-muted-foreground leading-relaxed">{cp.bio}</p>
+              </div>
+            )}
+
+            {cp?.certifications && JSON.parse(cp.certifications).length > 0 && (
+              <div className="bg-card border border-border rounded-xl p-6">
+                <h2 className="text-white font-bold mb-4 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-[#FF6B1A]" /> Certifications & Qualifications
+                </h2>
+                <div className="space-y-3">
+                  {JSON.parse(cp.certifications).map((cert: any, i: number) => (
+                    <div key={i} className="flex items-center justify-between bg-[#0D1F0F] rounded-lg p-3 border border-[#1E3320]">
+                      <div>
+                        <p className="text-white font-medium">{cert.name}</p>
+                        <p className="text-muted-foreground text-xs">{cert.issuingBody}</p>
+                      </div>
+                      {cert.year && <span className="text-[#FF6B1A] text-sm font-bold">{cert.year}</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            <div className="bg-card border border-border rounded-xl p-5">
+              <h3 className="text-white font-bold mb-3">Details</h3>
+              <div className="space-y-2 text-sm">
+                {cp?.yearsOfExp && <div className="flex justify-between"><span className="text-muted-foreground">Experience</span><span className="text-white">{cp.yearsOfExp} years</span></div>}
+                <div className="flex justify-between"><span className="text-muted-foreground">Students</span><span className="text-white">{coach.coachStudents.length}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Verified</span><span className={cp?.isVerified ? "text-[#22C55E]" : "text-yellow-400"}>{cp?.isVerified ? "Yes" : "Pending"}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

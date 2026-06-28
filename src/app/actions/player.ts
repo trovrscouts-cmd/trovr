@@ -1,0 +1,111 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
+import { revalidatePath } from "next/cache";
+
+async function getEffectiveUserId(sessionUserId: string, targetUserId?: string) {
+  // Parents removed — only allow acting on your own profile
+  if (!targetUserId || targetUserId === sessionUserId) return sessionUserId;
+  throw new Error("Unauthorized to act on behalf of this user");
+}
+
+export async function addPlayerStat(data: any) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Unauthorized" };
+  }
+
+  try {
+    const effectiveUserId = await getEffectiveUserId(session.user.id, data.targetUserId);
+
+    const stat = await prisma.playerStat.create({
+      data: {
+        userId: effectiveUserId,
+        date: new Date(data.date),
+        matchType: data.matchType,
+        opponent: data.opponent,
+        venue: data.venue,
+        rolePlayed: data.rolePlayed,
+        
+        runsScored: data.runsScored,
+        ballsFaced: data.ballsFaced,
+        fours: data.fours,
+        sixes: data.sixes,
+        dismissal: data.dismissal,
+        battingPos: data.battingPos,
+        
+        oversBowled: data.oversBowled,
+        maidens: data.maidens,
+        runsConceded: data.runsConceded,
+        wickets: data.wickets,
+        wides: data.wides,
+        noBalls: data.noBalls,
+        dots: data.dots,
+        
+        catches: data.catches,
+        stumpings: data.stumpings,
+        
+        innings1Runs: data.innings1Runs,
+        innings1Balls: data.innings1Balls,
+        innings1Fours: data.innings1Fours,
+        innings1Sixes: data.innings1Sixes,
+        innings1Dismissal: data.innings1Dismissal,
+        innings2Runs: data.innings2Runs,
+        innings2Balls: data.innings2Balls,
+        innings2Fours: data.innings2Fours,
+        innings2Sixes: data.innings2Sixes,
+        innings2Dismissal: data.innings2Dismissal,
+        
+        scorecardUrl: data.scorecardUrl,
+        scorecardVerified: data.scorecardVerified,
+      }
+    });
+
+    revalidatePath("/dashboard/player");
+    revalidatePath("/dashboard/player/stats");
+    return { success: true, stat };
+  } catch (error: any) {
+    console.error("Error adding stat:", error);
+    return { error: "Failed to add stat" };
+  }
+}
+
+export async function addPlayerClip(data: any) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Unauthorized" };
+  }
+
+  try {
+    if (!data.url) {
+      return { error: "Video URL is missing. Please try uploading again." };
+    }
+    if (data.durationSeconds && data.durationSeconds > 30) {
+      return { error: "Video must be 30 seconds or shorter." };
+    }
+    if (!data.title || data.title.trim() === "") {
+      return { error: "Title is required." };
+    }
+
+    const effectiveUserId = await getEffectiveUserId(session.user.id, data.targetUserId);
+
+    const clip = await prisma.performanceClip.create({
+      data: {
+        userId: effectiveUserId,
+        url: data.url,
+        title: data.title,
+        description: data.description || "",
+        tags: data.tags || "",
+        durationSeconds: data.durationSeconds || null,
+      }
+    });
+
+    revalidatePath("/dashboard/player");
+    revalidatePath("/dashboard/player/clips");
+    return { success: true, clip };
+  } catch (error: any) {
+    console.error("Error adding clip:", error);
+    return { error: "Failed to save clip: " + error.message };
+  }
+}

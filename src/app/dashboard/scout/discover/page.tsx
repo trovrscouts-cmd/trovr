@@ -1,0 +1,198 @@
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search, MapPin, Activity, Star, Eye, Mail } from "lucide-react";
+import Link from "next/link";
+import ShortlistButton from "./ShortlistButton";
+import BackButton from "@/components/ui/BackButton";
+import VerifiedBadges from "@/components/ui/VerifiedBadges";
+
+export default async function ScoutDiscoverPage({
+  searchParams,
+}: {
+  searchParams: { role?: string; state?: string; search?: string };
+}) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    redirect("/auth/signin");
+  }
+
+  const { role, state, search } = await searchParams;
+
+  // Build the Prisma query
+  const whereClause: any = { role: "PLAYER" };
+  
+  if (search) {
+    whereClause.name = { contains: search };
+  }
+  
+  if (role || state) {
+    whereClause.profile = {};
+    if (role) whereClause.profile.playerRole = role;
+    if (state) whereClause.profile.state = { contains: state };
+  }
+
+  const [players, shortlistedPlayerIds] = await Promise.all([
+    prisma.user.findMany({
+      where: whereClause,
+      include: {
+        profile: true,
+        stats: true,
+      },
+      take: 50,
+    }),
+    prisma.scoutShortlist.findMany({
+      where: { scoutId: session.user.id },
+      select: { playerId: true, status: true }
+    })
+  ]);
+
+  const shortlistMap = new Map(shortlistedPlayerIds.map(s => [s.playerId, s.status]));
+
+  return (
+    <div className="flex flex-col gap-8 max-w-6xl mx-auto">
+      <BackButton />
+      <div>
+        <h1 className="text-3xl font-heading font-bold mb-2 text-white">Discover Talent</h1>
+        <p className="text-muted-foreground">Find the next generation of cricket stars.</p>
+      </div>
+
+      {/* Search and Filters */}
+      <Card className="bg-card/50 border-border">
+        <CardContent className="p-4">
+          <form className="flex flex-col md:flex-row gap-4" action="/dashboard/scout/discover" method="GET">
+            <div className="flex-1 relative">
+              <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
+              <Input 
+                name="search" 
+                placeholder="Search by player name..." 
+                className="pl-9 bg-background"
+                defaultValue={search || ""}
+              />
+            </div>
+            
+            <select 
+              name="role" 
+              className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              defaultValue={role || ""}
+            >
+              <option value="">All Roles</option>
+              <option value="BATSMAN">Batsman</option>
+              <option value="BOWLER">Bowler</option>
+              <option value="ALL_ROUNDER">All Rounder</option>
+              <option value="WICKET_KEEPER">Wicket Keeper</option>
+            </select>
+
+            <Input 
+              name="state" 
+              placeholder="State/Location" 
+              className="md:w-48 bg-background"
+              defaultValue={state || ""}
+            />
+
+            <Button type="submit" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold px-8">
+              Search
+            </Button>
+            
+            {(search || role || state) && (
+              <Link href="/dashboard/scout/discover">
+                <Button variant="ghost" className="text-muted-foreground">Clear</Button>
+              </Link>
+            )}
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Player Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {players.map(player => {
+          const profile = player.profile;
+          const stats = player.stats || [];
+          const matchCount = stats.length;
+          const totalRuns = stats.reduce((sum, s) => sum + (s.runsScored || 0), 0);
+          const totalWickets = stats.reduce((sum, s) => sum + (s.wickets || 0), 0);
+          const shortlistStatus = shortlistMap.get(player.id);
+          const isShortlisted = !!shortlistStatus;
+
+          return (
+            <Card key={player.id} className="overflow-hidden relative group hover:border-accent transition-colors">
+              {isShortlisted && (
+                <div className="absolute top-2 right-2 bg-[#FF6B1A] text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">
+                  {shortlistStatus === "SAVED" ? "Saved" : shortlistStatus === "CONTACTED" ? "Contacted" : shortlistStatus === "TRIAL" ? "Trial" : shortlistStatus === "SIGNED" ? "Signed ✓" : "Shortlisted"}
+                </div>
+              )}
+              <div className="h-24 bg-muted relative">
+                 {profile?.coverPhoto ? (
+                    <img src={profile.coverPhoto} alt="Cover" className="w-full h-full object-cover opacity-50" />
+                 ) : (
+                   <div className="w-full h-full bg-gradient-to-r from-primary/50 to-accent/50"></div>
+                 )}
+                 <div className="absolute -bottom-8 left-4 w-16 h-16 rounded-full border-2 border-background bg-card overflow-hidden">
+                    {player.image ? (
+                      <img src={player.image} alt={player.name || "Player"} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-xl font-bold text-muted-foreground">
+                        {player.name?.charAt(0) || "P"}
+                      </div>
+                    )}
+                 </div>
+              </div>
+              
+              <CardContent className="pt-10 pb-4 px-4 space-y-4">
+                <div>
+                  <h3 className="font-bold text-lg text-white truncate">{player.name}</h3>
+                  <VerifiedBadges isVerified={profile?.isVerified} academyVerified={profile?.academyVerified} role="PLAYER" />
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                    <span className="flex items-center gap-1 capitalize"><Activity className="w-3 h-3"/> {profile?.playerRole?.replace("_", " ").toLowerCase() || "Player"}</span>
+                    <span>•</span>
+                    <span className="flex items-center gap-1 truncate"><MapPin className="w-3 h-3"/> {profile?.state || "Unknown"}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 py-3 border-y border-border/50 text-center">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Matches</p>
+                    <p className="font-semibold text-white">{matchCount}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Runs</p>
+                    <p className="font-semibold text-white">{totalRuns}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Wickets</p>
+                    <p className="font-semibold text-white">{totalWickets}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 pt-2">
+                  <Link href={`/player/${player.id}`} className="flex-1">
+                    <Button variant="secondary" className="w-full gap-2 text-xs">
+                      <Eye className="w-3 h-3" /> View Profile
+                    </Button>
+                  </Link>
+                  <Link href={`/dashboard/scout/inbox?startWith=${player.id}`}>
+                    <Button variant="outline" size="icon" className="border-border hover:border-[#FF6B1A] hover:text-[#FF6B1A]" title="Message">
+                      <Mail className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                  <ShortlistButton playerId={player.id} isShortlisted={isShortlisted} />
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+
+        {players.length === 0 && (
+          <div className="col-span-full py-12 text-center text-muted-foreground flex flex-col items-center justify-center">
+            <Search className="w-12 h-12 mb-4 opacity-20" />
+            <p className="text-lg">No players found matching your criteria.</p>
+            <p className="text-sm mt-1">Try adjusting your filters.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

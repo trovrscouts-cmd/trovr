@@ -6,7 +6,7 @@ import ReportActionButtons from "./ReportActionButtons";
 
 export default async function AdminReportsPage() {
   const session = await auth();
-  if (session?.user?.role !== "ADMIN") redirect("/");
+  if (!session?.user?.email || session.user.email !== process.env.ADMIN_EMAIL) redirect("/");
 
   const reports = await prisma.report.findMany({
     orderBy: { createdAt: "desc" },

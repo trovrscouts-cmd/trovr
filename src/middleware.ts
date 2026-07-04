@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { auth } from "@/auth";
 
-export async function middleware(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET });
+export default auth((req) => {
   const { pathname } = req.nextUrl;
-  const isLoggedIn = !!token?.id;
-  const role = (token?.role as string)?.toLowerCase();
+  const isLoggedIn = !!req.auth;
+  const role = (req.auth?.user as any)?.role?.toLowerCase();
 
   // Public paths — always allow
   const isPublicPath =
@@ -79,7 +77,7 @@ export async function middleware(req: NextRequest) {
   }
 
   return NextResponse.next();
-}
+});
 
 export const config = {
   matcher: [

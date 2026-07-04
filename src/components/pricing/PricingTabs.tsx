@@ -19,6 +19,8 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
 
   const roleData = {
     player: {
+      monthlyPrice: "249",
+      annualPrice: "2,199",
       freeFeatures: [
         { text: "Public Player Profile", included: true },
         { text: "5 Video Clips (720p)", included: true },
@@ -37,6 +39,8 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
       ]
     },
     scout: {
+      monthlyPrice: "999",
+      annualPrice: "8,499",
       freeFeatures: [
         { text: "Max 10 Players in Shortlist", included: true },
         { text: "2 Trial Posts / month", included: true },
@@ -53,6 +57,8 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
       ]
     },
     academy: {
+      monthlyPrice: "1,999",
+      annualPrice: "17,499",
       freeFeatures: [
         { text: "Max 10 Verified Players", included: true },
         { text: "Max 2 Coaches", included: true },
@@ -69,6 +75,8 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
       ]
     },
     coach: {
+      monthlyPrice: "499",
+      annualPrice: "4,299",
       freeFeatures: [
         { text: "Manage up to 5 Students", included: true },
         { text: "View Student Stats", included: false },
@@ -144,7 +152,7 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
           </div>
           <h3 className="font-heading text-2xl font-bold mb-2 text-white">Pro</h3>
           <p className="text-primary-foreground/80 text-sm mb-6 h-10">Advanced tools to elevate your game.</p>
-          <div className="text-5xl font-bold mb-8 text-white">₹199<span className="text-lg font-normal text-primary-foreground/70">/mo</span></div>
+          <div className="text-5xl font-bold mb-8 text-white">₹{data.monthlyPrice}<span className="text-lg font-normal text-primary-foreground/70">/mo</span></div>
           
           {showCurrentPlan ? (
             isPro ? (
@@ -155,12 +163,12 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
               <div className="space-y-3 mb-8">
                 <SubscribeButton
                   billingPeriod="annual"
-                  label="Upgrade Annual — ₹1,999/yr"
+                  label={`Upgrade Annual — ₹${data.annualPrice}/yr`}
                   className="py-3 bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl text-sm w-full"
                 />
                 <SubscribeButton
                   billingPeriod="monthly"
-                  label="Monthly — ₹199/mo"
+                  label={`Monthly — ₹${data.monthlyPrice}/mo`}
                   className="py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm w-full"
                   variant="secondary"
                 />

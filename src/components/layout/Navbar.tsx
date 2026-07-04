@@ -25,7 +25,6 @@ export function Navbar() {
     { label: "For Scouts", href: "/for-scouts" },
     { label: "For Academies", href: "/for-academies" },
     { label: "Pricing", href: "/pricing" },
-    { label: "Community", href: "/community" },
   ];
 
   return (

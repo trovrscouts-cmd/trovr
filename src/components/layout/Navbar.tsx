@@ -21,10 +21,9 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { label: "For Players", href: "/for-players" },
-    { label: "For Scouts", href: "/for-scouts" },
-    { label: "For Academies", href: "/for-academies" },
-    { label: "Pricing", href: "/pricing" },
+    { label: "How It Works", href: "/#how-it-works" },
+    { label: "Features", href: "/#features" },
+    { label: "Pricing", href: "/#pricing" },
   ];
 
   return (

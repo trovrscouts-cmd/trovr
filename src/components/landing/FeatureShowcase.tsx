@@ -41,7 +41,7 @@ export function FeatureShowcase() {
   const containerRef = useRef(null);
 
   return (
-    <section className="py-24 overflow-hidden bg-background">
+    <section id="features" className="py-24 overflow-hidden bg-background">
       <div className="container mx-auto px-4 md:px-6 mb-12">
         <h2 className="font-heading text-4xl font-bold mb-4">Everything you need to succeed</h2>
         <p className="text-lg text-muted-foreground max-w-2xl">

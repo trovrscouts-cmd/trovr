@@ -8,6 +8,8 @@ import BoostButton from "@/components/player/BoostButton";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import ProBanner from "@/components/dashboard/ProBanner";
+import FreeBanner from "@/components/dashboard/FreeBanner";
 
 export default async function PlayerDashboard() {
   const session = await auth();
@@ -85,6 +87,8 @@ export default async function PlayerDashboard() {
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
+      <ProBanner />
+      <FreeBanner feature="Upgrade to log unlimited stats, see who views your profile, and get weekly AI reports" />
       <div>
         <h1 className="text-3xl font-heading font-bold mb-2 text-white">Welcome back, {session.user.name || "Player"}!</h1>
         <p className="text-muted-foreground">Here's what's happening with your profile today.</p>

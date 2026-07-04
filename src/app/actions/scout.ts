@@ -3,6 +3,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
 
 export async function addToShortlist(playerId: string) {
   try {
@@ -12,6 +13,19 @@ export async function addToShortlist(playerId: string) {
     }
 
     const scoutId = session.user.id;
+
+    const { isPro } = await getUserSubscription(scoutId);
+
+    if (!isPro) {
+      const count = await prisma.scoutShortlist.count({ where: { scoutId } });
+      if (count >= FREE_LIMITS.scout.maxShortlist) {
+        return {
+          success: false,
+          error: `Free plan limit reached (${FREE_LIMITS.scout.maxShortlist} players). Upgrade to Pro for unlimited shortlisting.`,
+          upgradeRequired: true,
+        };
+      }
+    }
 
     const existing = await prisma.scoutShortlist.findFirst({
       where: { scoutId, playerId }

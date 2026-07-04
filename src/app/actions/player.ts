@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
+import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
 
 async function getEffectiveUserId(sessionUserId: string, targetUserId?: string) {
   // Parents removed — only allow acting on your own profile
@@ -18,6 +19,19 @@ export async function addPlayerStat(data: any) {
 
   try {
     const effectiveUserId = await getEffectiveUserId(session.user.id, data.targetUserId);
+
+    const { isPro } = await getUserSubscription(effectiveUserId);
+
+    if (!isPro) {
+      const count = await prisma.playerStat.count({ where: { userId: effectiveUserId } });
+      if (count >= FREE_LIMITS.player.maxStatEntries) {
+        return {
+          error: `Free plan limit reached (${FREE_LIMITS.player.maxStatEntries} matches). Upgrade to Pro for unlimited stats.`,
+          upgradeRequired: true,
+          limit: FREE_LIMITS.player.maxStatEntries,
+        };
+      }
+    }
 
     const stat = await prisma.playerStat.create({
       data: {
@@ -89,6 +103,18 @@ export async function addPlayerClip(data: any) {
     }
 
     const effectiveUserId = await getEffectiveUserId(session.user.id, data.targetUserId);
+
+    const { isPro } = await getUserSubscription(effectiveUserId);
+
+    if (!isPro) {
+      const count = await prisma.performanceClip.count({ where: { userId: effectiveUserId } });
+      if (count >= FREE_LIMITS.player.maxClips) {
+        return {
+          error: `Free plan limit reached (${FREE_LIMITS.player.maxClips} clips). Upgrade to Pro for unlimited clips.`,
+          upgradeRequired: true,
+        };
+      }
+    }
 
     const clip = await prisma.performanceClip.create({
       data: {

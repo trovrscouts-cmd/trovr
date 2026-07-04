@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import BackButton from "@/components/ui/BackButton";
 import DeleteAccountButton from "./DeleteAccountButton";
+import Link from "next/link";
 
 export default async function SettingsPage() {
   const session = await auth();
@@ -35,16 +36,31 @@ export default async function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Change password (only for credential users) */}
-      {user?.password && (
-        <Card className="border-border bg-card">
-          <CardHeader><CardTitle className="text-white">Change Password</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">Password change via email reset link.</p>
-            <Button variant="secondary">Send password reset email</Button>
+      {/* Security */}
+      <Link href="/settings/security" className="block">
+        <Card className="hover:border-accent/50 transition-colors cursor-pointer bg-[#0D1F0F]">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="font-bold text-white">Security & Privacy</p>
+              <p className="text-muted-foreground text-sm">Update password and visibility</p>
+            </div>
+            <span className="text-accent text-sm">→</span>
           </CardContent>
         </Card>
-      )}
+      </Link>
+
+      {/* Subscription */}
+      <Link href="/settings/subscription" className="block">
+        <Card className="hover:border-accent/50 transition-colors cursor-pointer bg-[#0D1F0F]">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="font-bold text-white">Subscription</p>
+              <p className="text-muted-foreground text-sm">Manage your Pro plan and billing</p>
+            </div>
+            <span className="text-accent text-sm">→</span>
+          </CardContent>
+        </Card>
+      </Link>
 
       {/* Danger zone */}
       <Card className="border-destructive/30 bg-destructive/5">

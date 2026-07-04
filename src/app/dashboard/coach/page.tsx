@@ -5,6 +5,8 @@ import BackButton from "@/components/ui/BackButton";
 import VerifiedBadges from "@/components/ui/VerifiedBadges";
 import StudentRequestButtons from "./StudentRequestButtons";
 import AcademyInviteButton from "./AcademyInviteButton";
+import ProBanner from "@/components/dashboard/ProBanner";
+import FreeBanner from "@/components/dashboard/FreeBanner";
 
 export default async function CoachDashboard() {
   const session = await auth();
@@ -58,6 +60,8 @@ export default async function CoachDashboard() {
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
+      <ProBanner />
+      <FreeBanner feature="Upgrade to add unlimited students, message them directly, and view their detailed stats" />
       <div>
         <h1 className="text-3xl font-heading font-bold text-white">Coach Dashboard</h1>
         <p className="text-muted-foreground mt-1">Track your players and their coaching requests.</p>

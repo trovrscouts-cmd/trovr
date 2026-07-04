@@ -5,6 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ShieldAlert, Users, Target, Activity } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { CheckCircle2, XCircle } from "lucide-react";
+import ProBanner from "@/components/dashboard/ProBanner";
+import FreeBanner from "@/components/dashboard/FreeBanner";
 
 export default async function AcademyDashboard() {
   const session = await auth();
@@ -38,6 +41,8 @@ export default async function AcademyDashboard() {
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
+      <ProBanner />
+      <FreeBanner feature="Upgrade to post unlimited trials, add unlimited coaches, and view detailed player analytics" />
       <div>
         <h1 className="text-3xl font-heading font-bold mb-2 text-white">Academy Dashboard</h1>
         <p className="text-muted-foreground">Manage your operations, roster, and trials.</p>

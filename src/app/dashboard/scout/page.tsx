@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import ProBanner from "@/components/dashboard/ProBanner";
+import FreeBanner from "@/components/dashboard/FreeBanner";
 
 export default async function ScoutDashboard() {
   const session = await auth();

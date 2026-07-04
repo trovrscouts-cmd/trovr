@@ -54,6 +54,13 @@ model User {
   updatedAt     DateTime  @updatedAt
   deletedAt     DateTime?
 
+  subscriptionTier       String    @default("FREE")
+  subscriptionStatus     String?
+  subscriptionExpiresAt  DateTime?
+  subscriptionPeriod     String?
+  razorpaySubscriptionId String?
+  razorpayCustomerId     String?
+
   accounts Account[]
   sessions Session[]
 

@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import Link from "next/link";
+import { auth } from "@/auth";
+import { getUserSubscription } from "@/lib/subscription";
+import SubscribeButton from "@/components/pricing/SubscribeButton";
 
 const faqs = [
   {
@@ -23,7 +26,14 @@ const faqs = [
   }
 ];
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const session = await auth();
+  const userRole = (session?.user as any)?.role?.toLowerCase();
+  let currentSub = null;
+  if (session?.user?.id) {
+    currentSub = await getUserSubscription(session.user.id);
+  }
+
   return (
     <>
       <Navbar />
@@ -68,9 +78,31 @@ export default function PricingPage() {
               <p className="text-primary-foreground/80 text-sm mb-6 h-10">Advanced tools for serious cricketers wanting an edge.</p>
               <div className="text-5xl font-bold mb-8 text-white">₹199<span className="text-lg font-normal text-primary-foreground/70">/mo</span></div>
               
-              <Button className="w-full h-12 mb-8 bg-accent hover:bg-accent/90 text-accent-foreground text-base font-bold rounded-xl shadow-lg shadow-accent/20">
-                Upgrade to Pro
-              </Button>
+              {session ? (
+                currentSub?.isPro ? (
+                  <div className="w-full text-center py-3 bg-[#22C55E]/20 text-[#22C55E] rounded-xl font-bold mb-8 h-12 flex items-center justify-center">
+                    ✓ Your Current Plan
+                  </div>
+                ) : (
+                  <div className="space-y-3 mb-8">
+                    <SubscribeButton
+                      billingPeriod="annual"
+                      label="Upgrade Annual — ₹1,999/yr (Best Value)"
+                      className="py-3 bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl text-sm"
+                    />
+                    <SubscribeButton
+                      billingPeriod="monthly"
+                      label="Monthly — ₹199/mo"
+                      className="py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm"
+                      variant="secondary"
+                    />
+                  </div>
+                )
+              ) : (
+                <Link href="/auth/signin" className="block w-full text-center py-3 bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl font-bold mb-8 h-12 flex items-center justify-center">
+                  Sign in to upgrade →
+                </Link>
+              )}
               
               <div className="space-y-4 flex-1">
                 <div className="font-semibold text-sm uppercase tracking-wider text-primary-foreground/70 mb-4">Everything in Free, plus:</div>

@@ -18,6 +18,11 @@ export function Footer() {
             <p className="text-sm text-muted-foreground leading-relaxed">
               India's talent discovery platform for grassroots cricket. We connect players with the opportunities they deserve.
             </p>
+            <div className="mt-4 pt-4 border-t border-border/30">
+              <p className="text-xs text-muted-foreground">Legal Name: <span className="text-foreground font-medium">Anoushka Yadav</span></p>
+              <p className="text-xs text-muted-foreground mt-1">Operating as: Trovr</p>
+              <p className="text-xs text-muted-foreground mt-1">Contact: <span className="text-foreground">trovrscouts@gmail.com</span></p>
+            </div>
           </div>
           
           <div>

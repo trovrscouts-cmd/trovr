@@ -144,6 +144,7 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
               </div>
             ))}
           </div>
+        </div>
         )}
 
         {/* Pro Plan */}

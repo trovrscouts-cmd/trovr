@@ -137,28 +137,17 @@ export function Hero() {
         >
           <Link href="/auth/signup?role=player" className="w-full sm:w-auto">
             <button className="w-full sm:w-auto px-8 py-4 bg-accent hover:bg-accent/90 text-[#1A1A1A] font-bold rounded-lg transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-accent/20">
-              Create My Profile — Free
+              Join as Player
             </button>
           </Link>
-          <Link href="/auth/signup?role=scout" className="w-full sm:w-auto">
+          <Link href="/pricing" className="w-full sm:w-auto">
             <button className="w-full sm:w-auto px-8 py-4 bg-transparent border-2 border-white/20 hover:bg-white/10 text-white font-semibold rounded-lg transition-all hover:border-white/40">
-              I'm a Recruiter / Academy
+              View Pro Plans
             </button>
           </Link>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.8 }}
-          className="mt-16 flex items-center justify-center gap-2 text-sm text-[#F0EDE8]/60 font-mono"
-        >
-          <span>Trusted by <span className="text-white font-bold">340+</span> academies</span>
-          <span>·</span>
-          <span><span className="text-white font-bold">12,000+</span> cricketers</span>
-          <span>·</span>
-          <span>Scouts from <span className="text-white font-bold">6</span> IPL franchises</span>
-        </motion.div>
+
       </div>
 
       {/* Grain Overlay */}

@@ -111,9 +111,10 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-24">
+      <div className={`grid grid-cols-1 ${activeRole === 'academy' ? 'max-w-md' : 'md:grid-cols-2'} gap-8 max-w-4xl mx-auto mb-24`}>
         {/* Free Plan */}
-        <div className="p-8 rounded-3xl bg-card border border-border flex flex-col shadow-sm">
+        {activeRole !== 'academy' && (
+          <div className="p-8 rounded-3xl bg-card border border-border flex flex-col shadow-sm">
           <h3 className="font-heading text-2xl font-bold mb-2">Free</h3>
           <p className="text-muted-foreground text-sm mb-6 h-10">Essential tools to get started as a {activeRole}.</p>
           <div className="text-5xl font-bold mb-8">₹0<span className="text-lg font-normal text-muted-foreground">/mo</span></div>
@@ -143,10 +144,10 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
               </div>
             ))}
           </div>
-        </div>
+        )}
 
         {/* Pro Plan */}
-        <div className="p-8 rounded-3xl bg-primary text-primary-foreground border-2 border-accent shadow-2xl flex flex-col relative transform md:-translate-y-4">
+        <div className={`p-8 rounded-3xl bg-primary text-primary-foreground border-2 border-accent shadow-2xl flex flex-col relative transform ${activeRole !== 'academy' ? 'md:-translate-y-4' : ''}`}>
           <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground px-6 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider shadow-lg">
             Recommended
           </div>
@@ -181,7 +182,9 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
           )}
           
           <div className="space-y-4 flex-1">
-            <div className="font-semibold text-sm uppercase tracking-wider text-primary-foreground/70 mb-4">Everything in Free, plus:</div>
+            <div className="font-semibold text-sm uppercase tracking-wider text-primary-foreground/70 mb-4">
+              {activeRole === 'academy' ? 'Core Features:' : 'Everything in Free, plus:'}
+            </div>
             {data.proFeatures.map((f, i) => (
               <div key={i} className="flex items-start gap-3 text-sm text-white">
                 <Check className="w-5 h-5 text-accent shrink-0" />

@@ -94,26 +94,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.role = session.role;
       }
 
-      // Always re-fetch role from DB on every token refresh
-      // This ensures role changes (e.g. from setup page) are reflected immediately
-      if (token.id) {
-        try {
-          const dbUser = await prisma.user.findUnique({
-            where: { id: token.id as string },
-            select: { name: true, role: true, image: true }
-          });
-          if (dbUser) {
-            token.name = dbUser.name ?? token.name;
-            token.role = dbUser.role ?? null;
-            token.image = dbUser.image ?? token.image;
-          } else {
-            // User was deleted from the database
-            return null as any;
-          }
-        } catch (e) {
-          // DB not reachable — keep existing token data
-        }
-      }
+      // We rely on trigger === "update" to update the token data when necessary.
+      // This prevents a slow database query on every single page load or middleware check!
 
       return token;
     },

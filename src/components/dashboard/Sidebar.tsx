@@ -77,6 +77,7 @@ export function Sidebar() {
               <Link
                 key={item.name}
                 href={item.href}
+                prefetch={false}
                 className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-colors ${
                   isActive
                     ? "bg-primary/20 border-l-[3px] border-accent text-white font-semibold"
@@ -110,6 +111,7 @@ export function Sidebar() {
               <Link
                 key={item.name}
                 href={item.href}
+                prefetch={false}
                 className={`flex flex-col items-center p-2 rounded-lg ${
                   isActive ? "text-primary" : "text-muted-foreground"
                 }`}

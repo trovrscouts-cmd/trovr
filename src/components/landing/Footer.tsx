@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Globe, MessageCircle, Video, User, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 
 export function Footer() {
   return (
@@ -60,12 +60,7 @@ export function Footer() {
             Made with <Heart className="w-4 h-4 text-destructive fill-destructive" /> for Indian cricket
           </div>
           
-          <div className="flex items-center space-x-4 text-muted-foreground">
-            <a href="#" className="hover:text-foreground transition-colors"><MessageCircle className="w-5 h-5" /></a>
-            <a href="#" className="hover:text-foreground transition-colors"><Video className="w-5 h-5" /></a>
-            <a href="#" className="hover:text-foreground transition-colors"><User className="w-5 h-5" /></a>
-            <a href="#" className="hover:text-foreground transition-colors"><Globe className="w-5 h-5" /></a>
-          </div>
+
 
           <div className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} Trovr. All rights reserved.

@@ -51,7 +51,7 @@ export default function AboutPage() {
             <section>
               <h2 className="text-white text-xl font-bold mb-3">Business Information</h2>
               <div className="p-4 bg-card border border-border rounded-lg space-y-2 text-sm">
-                <p><span className="text-white font-medium">Legal Owner:</span> Anoushka Yadav</p>
+                <p><span className="text-white font-medium">Legal Owner:</span> Anoushka Yadav and Anushrav Mishra</p>
                 <p><span className="text-white font-medium">Brand:</span> Trovr</p>
                 <p><span className="text-white font-medium">Country:</span> India</p>
                 <p><span className="text-white font-medium">Website:</span> https://www.trovr.in</p>

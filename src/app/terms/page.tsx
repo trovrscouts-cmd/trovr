@@ -14,7 +14,7 @@ export default function TermsPage() {
 
             <section>
               <h2 className="text-white text-xl font-bold mb-3">1. Agreement</h2>
-              <p>These Terms of Service govern your use of Trovr (trovr.in), owned and operated by <strong className="text-white">Anoushka Yadav</strong>. By creating an account, you agree to these terms.</p>
+              <p>These Terms of Service govern your use of Trovr (trovr.in), owned and operated by <strong className="text-white">Anoushka Yadav and Anushrav Mishra</strong>. By creating an account, you agree to these terms.</p>
             </section>
 
             <section>
@@ -95,7 +95,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-white text-xl font-bold mb-3">12. Contact</h2>
               <div className="mt-2 p-4 bg-card border border-border rounded-lg">
-                <p className="text-white font-medium">Anoushka Yadav</p>
+                <p className="text-white font-medium">Anoushka Yadav and Anushrav Mishra</p>
                 <p>Operating as: Trovr</p>
                 <p>Email: trovrscouts@gmail.com</p>
                 <p>Website: https://www.trovr.in</p>

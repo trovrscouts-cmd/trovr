@@ -15,7 +15,7 @@ export default function ContactPage() {
             <div className="bg-card border border-border rounded-2xl p-6">
               <h2 className="text-white font-bold text-lg mb-4">Business Details</h2>
               <div className="space-y-3 text-muted-foreground">
-                <p><span className="text-white font-medium">Legal Name:</span> Anoushka Yadav</p>
+                <p><span className="text-white font-medium">Legal Name:</span> Anoushka Yadav and Anushrav Mishra</p>
                 <p><span className="text-white font-medium">Brand Name:</span> Trovr</p>
                 <p><span className="text-white font-medium">Country:</span> India</p>
                 <p><span className="text-white font-medium">Website:</span> https://www.trovr.in</p>

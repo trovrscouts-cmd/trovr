@@ -58,7 +58,11 @@ export function Sidebar() {
     ],
   };
 
-  const navItems = navItemsByRole[role] || navItemsByRole["player"];
+  const navItemsRaw = navItemsByRole[role] || navItemsByRole["player"];
+  // Temporarily hide Community and Messages/Inbox features
+  const navItems = navItemsRaw.filter(
+    (item) => item.name !== "Community" && item.name !== "Messages" && item.name !== "Inbox"
+  );
 
   return (
     <>

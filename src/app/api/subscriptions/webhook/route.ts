@@ -125,7 +125,8 @@ export async function POST(req: Request) {
         break;
       }
 
-      case "subscription.expired": {
+      case "subscription.expired":
+      case "subscription.completed": {
         // Downgrade to free
         await prisma.user.update({
           where: { id: userId },

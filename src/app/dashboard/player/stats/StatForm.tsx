@@ -393,7 +393,7 @@ export default function StatForm({ onSuccess, playerName, targetUserId }: StatFo
         </div>
         <div className="md:col-span-2">
           <Label className="text-[#8B949E]">Date</Label>
-          <Input type="date" value={date} onChange={e => setDate(e.target.value)} className="bg-[#0D1F0F] border-[#1E3320]" />
+          <Input type="date" value={date} onChange={e => setDate(e.target.value)} className="bg-[#0D1F0F] border-[#1E3320] [color-scheme:dark]" />
         </div>
       </div>
 

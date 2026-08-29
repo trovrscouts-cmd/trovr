@@ -18,17 +18,22 @@ export default async function PlayerDashboard() {
     redirect("/auth/signin");
   }
 
-  // Fetch actual stats from DB
-  const userWithRelations = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    include: {
-      profile: true,
-      clips: { orderBy: { createdAt: 'desc' }, take: 3 },
-      stats: { orderBy: { date: 'desc' } },
-      achievements: true,
-      notifications: { orderBy: { createdAt: 'desc' }, take: 5 }
-    }
-  });
+  // Fetch actual stats from DB and shortlist count in parallel
+  const [userWithRelations, shortlistCount] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      include: {
+        profile: true,
+        clips: { orderBy: { createdAt: 'desc' }, take: 3 },
+        stats: { orderBy: { date: 'desc' } },
+        achievements: true,
+        notifications: { orderBy: { createdAt: 'desc' }, take: 5 }
+      }
+    }),
+    prisma.scoutShortlist.count({
+      where: { playerId: session.user.id }
+    })
+  ]);
 
   if (!userWithRelations) return null;
 
@@ -81,9 +86,7 @@ export default async function PlayerDashboard() {
 
   if (maxWickets === -1) bestFigStr = "-";
 
-  const shortlistCount = await prisma.scoutShortlist.count({
-    where: { playerId: session.user.id }
-  });
+
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">

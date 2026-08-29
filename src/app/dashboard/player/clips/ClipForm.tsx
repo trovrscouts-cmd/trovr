@@ -75,13 +75,29 @@ export default function ClipForm() {
     setIsUploading(true);
 
     try {
-      // Step 1: Upload to Cloudinary via our API route
+      // Step 1: Upload to Cloudinary directly from browser
+      const sigRes = await fetch("/api/upload/signature", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder: "trovr/clips" })
+      });
+      const sigData = await sigRes.json();
+      
+      if (!sigRes.ok) {
+        setMessage({ type: "error", text: sigData.error || "Failed to get upload signature." });
+        setIsSubmitting(false);
+        setIsUploading(false);
+        return;
+      }
+
       const formData = new FormData();
       formData.append("file", videoFile);
+      formData.append("api_key", sigData.apiKey);
+      formData.append("timestamp", sigData.timestamp);
+      formData.append("signature", sigData.signature);
       formData.append("folder", "trovr/clips");
-      formData.append("resourceType", "video");
-
-      const uploadRes = await fetch("/api/upload", {
+      
+      const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${sigData.cloudName}/video/upload`, {
         method: "POST",
         body: formData,
       });
@@ -89,7 +105,7 @@ export default function ClipForm() {
       const uploadData = await uploadRes.json();
 
       if (!uploadRes.ok) {
-        setMessage({ type: "error", text: uploadData.error || "Failed to upload video." });
+        setMessage({ type: "error", text: uploadData.error?.message || "Failed to upload video." });
         setIsSubmitting(false);
         setIsUploading(false);
         return;
@@ -99,7 +115,7 @@ export default function ClipForm() {
 
       // Step 2: Save clip metadata via server action (plain object, not FormData)
       const result = await addPlayerClip({
-        url: uploadData.url,
+        url: uploadData.secure_url,
         title,
         description,
         tags,

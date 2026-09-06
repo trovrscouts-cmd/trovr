@@ -68,7 +68,7 @@ Respond ONLY with JSON:
 {"isCricketScorecard":true,"playerFound":true,"statsMatch":true,"confidence":"HIGH","mismatchedFields":[],"reason":"..."}`;
 
     try {
-      const model = ai.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = ai.getGenerativeModel({ model: "gemini-2.5-flash" });
       const result = await model.generateContent([prompt, ...imageParts]);
       const responseText = result.response.text() || "";
       let cleanText = responseText.replace(/```json/gi, '').replace(/```/g, '').trim();

@@ -165,7 +165,7 @@ export default function PricingTabs({ initialRole, isLoggedIn, isPro }: PricingT
               <div className="space-y-3 mb-8">
                 <SubscribeButton
                   billingPeriod="annual"
-                  label={`Upgrade Annual — ₹${data.annualPrice}/yr`}
+                  label={`Upgrade Yearly — ₹${data.annualPrice}/yr`}
                   className="py-3 bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl text-sm w-full"
                 />
                 <SubscribeButton

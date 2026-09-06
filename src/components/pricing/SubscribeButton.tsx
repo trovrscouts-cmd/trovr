@@ -48,7 +48,7 @@ export default function SubscribeButton({
         key: data.razorpayKeyId,
         subscription_id: data.subscriptionId,
         name: "Trovr",
-        description: `Pro ${billingPeriod === "annual" ? "Annual" : "Monthly"} Subscription`,
+        description: `Pro ${billingPeriod === "annual" ? "Yearly" : "Monthly"} Subscription`,
         image: "https://www.trovr.in/logo.png",
         prefill: {
           email: data.userEmail || "",

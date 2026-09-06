@@ -1,8 +1,8 @@
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 export async function POST(req: Request) {
   try {
@@ -68,11 +68,9 @@ Respond ONLY with JSON:
 {"isCricketScorecard":true,"playerFound":true,"statsMatch":true,"confidence":"HIGH","mismatchedFields":[],"reason":"..."}`;
 
     try {
-      const result = await ai.models.generateContent({
-        model: "gemini-1.5-flash",
-        contents: [prompt, ...imageParts]
-      });
-      const responseText = result.text || "";
+      const model = ai.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const result = await model.generateContent([prompt, ...imageParts]);
+      const responseText = result.response.text() || "";
       let cleanText = responseText.replace(/```json/gi, '').replace(/```/g, '').trim();
       const startIdx = cleanText.indexOf('{');
       const endIdx = cleanText.lastIndexOf('}');

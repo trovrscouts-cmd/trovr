@@ -23,7 +23,7 @@ export default async function AIReportsPage() {
       <BackButton />
       <div>
         <h1 className="text-3xl font-heading font-bold text-white">AI Performance Analyst</h1>
-        <p className="text-muted-foreground mt-1">Powered by Gemini AI — analysis based on your logged matches.</p>
+                <p className="text-muted-foreground mt-1">Powered by Trovr AI — analysis based on your logged matches.</p>
       </div>
       <AiReportsClient
         stats={user.stats}

@@ -1,9 +1,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+import { callGroq } from "@/lib/groqClient";
 
 export async function POST(req: Request) {
   try {
@@ -15,42 +13,47 @@ export async function POST(req: Request) {
     const { message } = await req.json();
     if (!message) return NextResponse.json({ error: "Message required" }, { status: 400 });
 
-    // 1. Fetch some database context (MVP approach: grab 20 players to feed to AI)
+    // Fetch players with their stats for context
     const players = await prisma.user.findMany({
       where: { role: "PLAYER" },
       include: {
         profile: true,
-        stats: true,
+        stats: { orderBy: { date: "desc" }, take: 3 },
       },
-      take: 20
+      take: 30
     });
 
     const playersContext = players.map(p => {
-      const bestStat = p.stats[0];
-      return `Name: ${p.name} | Role: ${p.profile?.playerRole || "Unknown"} | City: ${p.profile?.city || "Unknown"} | Best Match: ${bestStat ? `${bestStat.runsScored} runs, ${bestStat.wickets} wkts` : "No stats"} | ProfileLink: /player/${p.id}`;
+      const recentStats = p.stats;
+      const totalRuns = recentStats.reduce((s, st) => s + (st.runsScored || 0), 0);
+      const totalWickets = recentStats.reduce((s, st) => s + (st.wickets || 0), 0);
+      return `Name: ${p.name} | Role: ${p.profile?.playerRole?.replace("_", " ") || "Unknown"} | Location: ${p.profile?.city || "Unknown"}, ${p.profile?.state || "Unknown"} | Age group: ${p.profile?.dob ? `${new Date().getFullYear() - new Date(p.profile.dob).getFullYear()} years` : "Unknown"} | Recent: ${totalRuns} runs, ${totalWickets} wickets in ${recentStats.length} matches | Bowling style: ${p.profile?.bowlingStyle || "N/A"} | Batting style: ${p.profile?.battingStyle || "N/A"} | Speed: ${p.profile?.bowlingSpeedKmh ? `${p.profile.bowlingSpeedKmh} km/h` : "N/A"}`;
     }).join("\n");
 
-    const prompt = `You are Trovr AI, a helpful Copilot for Cricket Scouts.
-Here is the current database of players:
+    const prompt = `The scout asks: "${message}"
+
+Here is the current player database on Trovr:
 ${playersContext}
 
-The scout says: "${message}"
+Answer the scout's question based on this data. Refer to players by name only — never mention IDs. If recommending players, mention their key stats and location. If no players match, say so honestly. Be concise and professional. No markdown.`;
 
-Respond directly to the scout based on the players provided. When mentioning a matching player, refer to them ONLY by name (e.g. "Rohan Sharma looks like a strong match") — NEVER mention their internal ID or database ID in your response. If you want to direct the scout to view a profile, say "You can find them on the Discover page" rather than including any ID or link. Be concise, professional, and do not use markdown formatting.`;
+    const reply = await callGroq(
+      prompt,
+      "You are Trovr AI, an expert cricket talent scout assistant. You help scouts find the right players from the Trovr database. Always refer to players by name only, never by ID. Be specific and data-driven."
+    );
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-    });
+    if (!reply) {
+      return NextResponse.json({ error: "Failed to generate reply. Please try again." }, { status: 500 });
+    }
 
     // Log AI usage
     await prisma.aiUsageLog.create({
       data: { userId: session.user.id, feature: "scout_assistant", tokensUsed: 0 }
     });
 
-    return NextResponse.json({ reply: response.text });
+    return NextResponse.json({ reply });
   } catch (error) {
-    console.error("Gemini Assistant Error:", error);
+    console.error("Scout Assistant Error:", error);
     return NextResponse.json({ error: "Failed to generate reply" }, { status: 500 });
   }
 }

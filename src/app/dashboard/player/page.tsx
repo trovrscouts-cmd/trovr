@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import ProBanner from "@/components/dashboard/ProBanner";
 import FreeBanner from "@/components/dashboard/FreeBanner";
+export const revalidate = 60;
 
 export default async function PlayerDashboard() {
   const session = await auth();

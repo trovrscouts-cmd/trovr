@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { BadgeCheck, Activity, Zap } from "lucide-react";
+import Image from "next/image";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
 
@@ -83,7 +84,7 @@ export function Hero() {
       >
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-muted overflow-hidden border-2 border-primary">
-            <img src="https://images.unsplash.com/photo-1593341646782-e0b495cff86d?w=200&h=200&fit=crop" alt="Player" className="w-full h-full object-cover" />
+                        <Image src="https://images.unsplash.com/photo-1593341646782-e0b495cff86d?w=200&h=200&fit=crop" alt="Player" width={48} height={48} className="w-full h-full object-cover" />
           </div>
           <div>
             <div className="flex items-center gap-1">

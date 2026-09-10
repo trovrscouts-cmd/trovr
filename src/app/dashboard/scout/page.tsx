@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import ProBanner from "@/components/dashboard/ProBanner";
+import Image from "next/image";
 import FreeBanner from "@/components/dashboard/FreeBanner";
+export const revalidate = 60;
 
 export default async function ScoutDashboard() {
   const session = await auth();
@@ -25,29 +27,27 @@ export default async function ScoutDashboard() {
     redirect("/dashboard");
   }
 
-  // Get real counts
-  const shortlistCount = await prisma.scoutShortlist.count({
-    where: { scoutId: user.id }
-  });
-
-  const activeTrialsCount = await prisma.trialAnnouncement.count({
-    where: { userId: user.id, deadline: { gte: new Date() } }
-  });
-
-  const recentNotesCount = await prisma.scoutNote.count({
-    where: { scoutId: user.id, createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } }
-  });
-
-  // Get recently joined players for the feed
-  const newPlayers = await prisma.user.findMany({
-    where: { role: "PLAYER" },
-    include: {
-      profile: true,
-      stats: true,
-    },
-    orderBy: { createdAt: "desc" },
-    take: 4,
-  });
+    // Get all counts in parallel
+  const [shortlistCount, activeTrialsCount, recentNotesCount, newPlayers] = await Promise.all([
+    prisma.scoutShortlist.count({
+      where: { scoutId: user.id }
+    }),
+    prisma.trialAnnouncement.count({
+      where: { userId: user.id, deadline: { gte: new Date() } }
+    }),
+    prisma.scoutNote.count({
+      where: { scoutId: user.id, createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } }
+    }),
+    prisma.user.findMany({
+      where: { role: "PLAYER" },
+      include: {
+        profile: true,
+        stats: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+    })
+  ]);
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
@@ -122,7 +122,7 @@ export default async function ScoutDashboard() {
                   <div key={player.id} className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between p-4 rounded-xl border border-border/50 bg-background/50 hover:bg-muted/5 transition-colors">
                     <div className="flex gap-4 items-center">
                       <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center font-bold text-lg text-muted-foreground overflow-hidden flex-shrink-0">
-                        {player.image ? <img src={player.image} alt={player.name || "Player"} className="w-full h-full object-cover" /> : player.name?.charAt(0) || "P"}
+                                                {player.image ? <Image src={player.image} alt={player.name || "Player"} width={48} height={48} className="w-full h-full object-cover" /> : player.name?.charAt(0) || "P"}
                       </div>
                       <div>
                         <h4 className="font-semibold text-white">{player.name}</h4>

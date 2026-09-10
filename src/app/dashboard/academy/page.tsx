@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle2, XCircle } from "lucide-react";
 import ProBanner from "@/components/dashboard/ProBanner";
 import FreeBanner from "@/components/dashboard/FreeBanner";
+export const revalidate = 60;
 
 export default async function AcademyDashboard() {
   const session = await auth();

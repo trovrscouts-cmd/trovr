@@ -7,6 +7,8 @@ import StudentRequestButtons from "./StudentRequestButtons";
 import AcademyInviteButton from "./AcademyInviteButton";
 import ProBanner from "@/components/dashboard/ProBanner";
 import FreeBanner from "@/components/dashboard/FreeBanner";
+import Image from "next/image";
+export const revalidate = 60;
 
 export default async function CoachDashboard() {
   const session = await auth();
@@ -19,33 +21,32 @@ export default async function CoachDashboard() {
 
   if (!coach?.coachProfile) redirect("/dashboard/coach/profile");
 
-  // Fetch students — only NAME + basic profile, NO stats
-  const studentRelations = await prisma.coachStudent.findMany({
-    where: { coachId: coach.coachProfile.id, status: "ACCEPTED" },
-    include: {
-      player: {
-        select: {
-          id: true,
-          name: true,
-          image: true,
-          profile: {
-            select: { playerRole: true, state: true, city: true, isVerified: true, academyVerified: true }
+    const [studentRelations, pendingRequests, pendingAcademyInvitesRaw] = await Promise.all([
+    prisma.coachStudent.findMany({
+      where: { coachId: coach.coachProfile.id, status: "ACCEPTED" },
+      include: {
+        player: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            profile: {
+              select: { playerRole: true, state: true, city: true, isVerified: true, academyVerified: true }
+            }
           }
         }
       }
-    }
-  });
-
-  const pendingRequests = await prisma.coachStudent.findMany({
-    where: { coachId: coach.coachProfile.id, status: "PENDING" },
-    include: {
-      player: { select: { id: true, name: true, image: true } }
-    }
-  });
-
-  const pendingAcademyInvitesRaw = await prisma.academyCoach.findMany({
-    where: { coachId: session.user.id, status: "PENDING" }
-  });
+    }),
+    prisma.coachStudent.findMany({
+      where: { coachId: coach.coachProfile.id, status: "PENDING" },
+      include: {
+        player: { select: { id: true, name: true, image: true } }
+      }
+    }),
+    prisma.academyCoach.findMany({
+      where: { coachId: session.user.id, status: "PENDING" }
+    })
+  ]);
 
   // Manually fetch academy details since there's no strict Prisma relation
   const pendingAcademyInvites = await Promise.all(
@@ -86,7 +87,7 @@ export default async function CoachDashboard() {
               <div key={req.id} className="flex items-center justify-between bg-[#0D1F0F] rounded-lg p-3">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-[#1A5C38] overflow-hidden flex items-center justify-center text-white font-bold text-sm">
-                    {req.player.image ? <img src={req.player.image} className="w-full h-full object-cover" alt="" /> : req.player.name?.charAt(0)}
+                                        {req.player.image ? <Image src={req.player.image} width={36} height={36} className="w-full h-full object-cover" alt="" /> : req.player.name?.charAt(0)}
                   </div>
                   <p className="text-white text-sm font-medium">{req.player.name}</p>
                 </div>
@@ -105,7 +106,7 @@ export default async function CoachDashboard() {
               <div key={req.id} className="flex items-center justify-between bg-[#0D1F0F] rounded-lg p-3 border border-blue-500/10">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-blue-900 overflow-hidden flex items-center justify-center text-white font-bold text-sm">
-                    {req.academy.image ? <img src={req.academy.image} className="w-full h-full object-cover" alt="" /> : req.academy.name?.charAt(0)}
+                                        {req.academy.image ? <Image src={req.academy.image} width={36} height={36} className="w-full h-full object-cover" alt="" /> : req.academy.name?.charAt(0)}
                   </div>
                   <div>
                     <p className="text-white text-sm font-medium">{req.academy.name}</p>
@@ -139,7 +140,7 @@ export default async function CoachDashboard() {
               return (
                 <div key={rel.id} className="bg-[#152018] border border-[#1E3320] rounded-2xl p-4 flex items-center gap-3 hover:border-[#FF6B1A]/50 transition-colors">
                   <div className="w-12 h-12 rounded-full bg-[#1A5C38] overflow-hidden flex items-center justify-center text-white font-bold flex-shrink-0">
-                    {player.image ? <img src={player.image} className="w-full h-full object-cover" alt="" /> : player.name?.charAt(0)}
+                                        {player.image ? <Image src={player.image} width={48} height={48} className="w-full h-full object-cover" alt="" /> : player.name?.charAt(0)}
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-white truncate">{player.name}</p>

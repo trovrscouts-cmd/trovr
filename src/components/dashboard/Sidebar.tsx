@@ -23,16 +23,16 @@ export function Sidebar() {
       { name: "AI Reports", href: `${basePath}/reports`, icon: <Brain className="w-5 h-5" /> },
       { name: "Achievements", href: `${basePath}/achievements`, icon: <Trophy className="w-5 h-5" /> },
       { name: "Find Trials", href: `${basePath}/trials`, icon: <Calendar className="w-5 h-5" /> },
-      { name: "Inbox", href: `${basePath}/inbox`, icon: <Inbox className="w-5 h-5" /> },
-      { name: "Community", href: "/community", icon: <Users className="w-5 h-5" /> },
+      { name: "Connect", href: `${basePath}/inbox`, icon: <Inbox className="w-5 h-5" /> },
+      { name: "The Dugout", href: "/community", icon: <Users className="w-5 h-5" /> },
       { name: "Settings", href: "/settings", icon: <Settings className="w-5 h-5" /> },
     ],
     coach: [
       { name: "Home", href: basePath, icon: <Home className="w-5 h-5" /> },
       { name: "My Students", href: basePath, icon: <Users className="w-5 h-5" /> },
       { name: "Coach Profile", href: `${basePath}/profile`, icon: <User className="w-5 h-5" /> },
-      { name: "Messages", href: `${basePath}/inbox`, icon: <Inbox className="w-5 h-5" /> },
-      { name: "Community", href: "/community", icon: <Users className="w-5 h-5" /> },
+      { name: "Connect", href: `${basePath}/inbox`, icon: <Inbox className="w-5 h-5" /> },
+      { name: "The Dugout", href: "/community", icon: <Users className="w-5 h-5" /> },
       { name: "Settings", href: "/settings", icon: <Settings className="w-5 h-5" /> },
     ],
     scout: [
@@ -41,9 +41,9 @@ export function Sidebar() {
       { name: "My Shortlist", href: `${basePath}/shortlist`, icon: <Bookmark className="w-5 h-5" /> },
       { name: "Post Trials", href: `${basePath}/trials`, icon: <Calendar className="w-5 h-5" /> },
       { name: "AI Assistant", href: `${basePath}/ai-assistant`, icon: <Brain className="w-5 h-5" /> },
-      { name: "Messages", href: `${basePath}/inbox`, icon: <Inbox className="w-5 h-5" /> },
+      { name: "Connect", href: `${basePath}/inbox`, icon: <Inbox className="w-5 h-5" /> },
+      { name: "The Dugout", href: "/community", icon: <Users className="w-5 h-5" /> },
       { name: "Scout Profile", href: `${basePath}/profile`, icon: <User className="w-5 h-5" /> },
-      { name: "Community", href: "/community", icon: <Users className="w-5 h-5" /> },
       { name: "Settings", href: "/settings", icon: <Settings className="w-5 h-5" /> },
     ],
     academy: [
@@ -52,17 +52,13 @@ export function Sidebar() {
       { name: "Roster", href: `${basePath}/roster`, icon: <Users className="w-5 h-5" /> },
       { name: "Coaching Staff", href: `${basePath}/roster`, icon: <UserPlus className="w-5 h-5" /> },
       { name: "Post Trials", href: `${basePath}/trials`, icon: <Calendar className="w-5 h-5" /> },
-      { name: "Messages", href: `${basePath}/inbox`, icon: <Inbox className="w-5 h-5" /> },
-      { name: "Community", href: "/community", icon: <Users className="w-5 h-5" /> },
+      { name: "Connect", href: `${basePath}/inbox`, icon: <Inbox className="w-5 h-5" /> },
+      { name: "The Dugout", href: "/community", icon: <Users className="w-5 h-5" /> },
       { name: "Settings", href: "/settings", icon: <Settings className="w-5 h-5" /> },
     ],
   };
 
-  const navItemsRaw = navItemsByRole[role] || navItemsByRole["player"];
-  // Temporarily hide Community and Messages/Inbox features
-  const navItems = navItemsRaw.filter(
-    (item) => item.name !== "Community" && item.name !== "Messages" && item.name !== "Inbox"
-  );
+    const navItems = navItemsByRole[role] || navItemsByRole["player"];
 
   return (
     <>

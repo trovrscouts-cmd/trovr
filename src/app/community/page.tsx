@@ -24,7 +24,7 @@ export default async function CommunityFeedPage() {
   return (
     <div className="flex flex-col gap-6 max-w-2xl mx-auto pt-6 pb-24 px-4 bg-[#0F1A10] min-h-screen">
       <div className="flex items-center justify-between mb-2">
-        <h1 className="text-3xl font-heading font-black text-white tracking-tight">The Pitch</h1>
+        <h1 className="text-3xl font-heading font-black text-white tracking-tight">The Dugout 🏏</h1>
         {session?.user && role && (
           <Link
             href={`/dashboard/${role}`}
@@ -47,7 +47,7 @@ export default async function CommunityFeedPage() {
         {posts.length === 0 && (
           <div className="py-20 text-center text-[#8B949E]">
             <p className="text-lg">No posts yet.</p>
-            <p className="text-sm">Be the first to step onto The Pitch!</p>
+            <p className="text-sm">Be the first to step onto The Dugout!</p>
           </div>
         )}
       </div>

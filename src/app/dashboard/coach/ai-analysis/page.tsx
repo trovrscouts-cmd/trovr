@@ -2,14 +2,14 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import BackButton from "@/components/ui/BackButton";
+import { requireActiveAccount } from "@/lib/checkAccountStatus";
 import Link from "next/link";
 
 export default async function CoachAIAnalysisPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/auth/signin");
+  const { session, userId } = await requireActiveAccount();
 
   const coachProfile = await prisma.coachProfile.findUnique({
-    where: { userId: session.user.id }
+    where: { userId: userId }
   });
 
   if (!coachProfile) redirect("/dashboard/coach/profile");

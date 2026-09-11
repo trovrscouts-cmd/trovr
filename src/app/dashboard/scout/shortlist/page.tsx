@@ -7,14 +7,11 @@ import Link from "next/link";
 import StatusUpdater from "./StatusUpdater";
 import BackButton from "@/components/ui/BackButton";
 import VerifiedBadges from "@/components/ui/VerifiedBadges";
+import { requireActiveAccount } from "@/lib/checkAccountStatus";
 
 export default async function ScoutShortlistPage() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/auth/signin");
-  }
-
-  const scoutId = session.user.id;
+  const { session, userId } = await requireActiveAccount();
+  const scoutId = userId;
 
   const shortlists = await prisma.scoutShortlist.findMany({
     where: { scoutId },

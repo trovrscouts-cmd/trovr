@@ -2,12 +2,11 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import InboxClient from "@/components/dashboard/InboxClient";
+import { requireActiveAccount } from "@/lib/checkAccountStatus";
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ startWith?: string }> }) {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/auth/signin");
-
-  const userId = session.user.id;
+  const { session, userId } = await requireActiveAccount();
+  
   const resolvedSearchParams = await searchParams;
   const startWith = resolvedSearchParams?.startWith;
 
@@ -61,8 +60,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     <InboxClient
       conversations={conversations}
       currentUserId={userId}
-      currentUserName={session.user.name || ""}
-      currentUserImage={session.user.image || undefined}
+      currentUserName={session.user?.name || ""}
+currentUserImage={session.user?.image || undefined}
       initialConversationId={initialConversationId}
     />
   );

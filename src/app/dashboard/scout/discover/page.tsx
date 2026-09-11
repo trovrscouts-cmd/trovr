@@ -9,17 +9,14 @@ import Link from "next/link";
 import ShortlistButton from "./ShortlistButton";
 import BackButton from "@/components/ui/BackButton";
 import VerifiedBadges from "@/components/ui/VerifiedBadges";
+import { requireActiveAccount } from "@/lib/checkAccountStatus";
 
 export default async function ScoutDiscoverPage({
   searchParams,
 }: {
   searchParams: { role?: string; state?: string; search?: string };
 }) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/auth/signin");
-  }
-
+  const { session, userId } = await requireActiveAccount();
   const { role, state, search } = await searchParams;
 
   // Build the Prisma query
@@ -45,7 +42,7 @@ export default async function ScoutDiscoverPage({
       take: 50,
     }),
     prisma.scoutShortlist.findMany({
-      where: { scoutId: session.user.id },
+      where: { scoutId: userId },
       select: { playerId: true, status: true }
     })
   ]);

@@ -6,15 +6,11 @@ import { Shield, Users, MapPin, Calendar, ExternalLink } from "lucide-react";
 import TrialForm from "./TrialForm";
 import BackButton from "@/components/ui/BackButton";
 import Link from "next/link";
+import { requireActiveAccount } from "@/lib/checkAccountStatus";
 
 export default async function ScoutTrialsPage() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/auth/signin");
-  }
-
-  const userId = session.user.id;
-
+  const { session, userId } = await requireActiveAccount();
+  
   const trials = await prisma.trialAnnouncement.findMany({
     where: { userId },
     include: {

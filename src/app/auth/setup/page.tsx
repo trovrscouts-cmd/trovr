@@ -44,7 +44,7 @@ export default function SetupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-      const handleSubmit = async () => {
+     const handleSubmit = async () => {
     if (!selectedRole) {
       setError("Please select a role to continue.");
       return;
@@ -55,23 +55,18 @@ export default function SetupPage() {
     try {
       const res = await setRole(selectedRole);
       if (res.success) {
-        // Force a FULL session refresh so accountStatus is updated in the JWT
-        await update();
-        // Wait for session to propagate
-        await new Promise(r => setTimeout(r, 800));
-
         if (res.requiresProfessionalDetails) {
-          router.push("/auth/professional-details");
+          // Hard redirect — bypasses any token caching issues
+          window.location.href = "/auth/professional-details";
         } else {
-          router.push(`/dashboard/${selectedRole.toLowerCase()}`);
+          window.location.href = `/dashboard/${selectedRole.toLowerCase()}`;
         }
-        router.refresh();
       } else {
         setError(res.error || "Failed to set role. Please try again.");
+        setLoading(false);
       }
     } catch {
       setError("An unexpected error occurred.");
-    } finally {
       setLoading(false);
     }
   };

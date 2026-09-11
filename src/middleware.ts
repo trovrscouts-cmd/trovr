@@ -5,8 +5,8 @@ export default auth((req) => {
   const { pathname } = req.nextUrl;
   const isLoggedIn = !!req.auth;
   const role = (req.auth?.user as any)?.role?.toLowerCase();
+  const accountStatus = (req.auth?.user as any)?.accountStatus;
 
-  // Public paths — always allow
   const isPublicPath =
     pathname === "/" ||
     pathname.startsWith("/auth/signin") ||
@@ -17,15 +17,27 @@ export default auth((req) => {
     pathname.startsWith("/for-") ||
     pathname.startsWith("/player/") ||
     pathname.startsWith("/community") ||
+    pathname.startsWith("/leaderboard") ||
+    pathname.startsWith("/about") ||
+    pathname.startsWith("/contact") ||
+    pathname.startsWith("/privacy") ||
+    pathname.startsWith("/terms") ||
+    pathname.startsWith("/guidelines") ||
+    pathname.startsWith("/careers") ||
+    pathname.startsWith("/press") ||
+    pathname.startsWith("/scout-public") ||
+    pathname.startsWith("/coach-public") ||
+    pathname.startsWith("/academy-public") ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_next") ||
     pathname.includes(".");
 
+  // Always allow public paths
   if (isPublicPath) {
-    // If logged-in user visits signin/signup, redirect to their dashboard
     if (
       isLoggedIn &&
       role &&
+      accountStatus === "ACTIVE" &&
       (pathname.startsWith("/auth/signin") || pathname.startsWith("/auth/signup"))
     ) {
       return NextResponse.redirect(new URL(`/dashboard/${role}`, req.nextUrl));
@@ -33,14 +45,35 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  // Setup page — only allow if logged in
+  // Pending approval page
+  if (pathname.startsWith("/pending-approval")) {
+    if (!isLoggedIn) {
+      return NextResponse.redirect(new URL("/auth/signin", req.nextUrl));
+    }
+    if (accountStatus === "ACTIVE" && role) {
+      return NextResponse.redirect(new URL(`/dashboard/${role}`, req.nextUrl));
+    }
+    return NextResponse.next();
+  }
+
+  // Scout/coach registration details page
+  if (pathname.startsWith("/auth/professional-details")) {
+    if (!isLoggedIn) {
+      return NextResponse.redirect(new URL("/auth/signin", req.nextUrl));
+    }
+    return NextResponse.next();
+  }
+
+  // Setup page
   if (pathname.startsWith("/auth/setup")) {
     if (!isLoggedIn) {
       return NextResponse.redirect(new URL("/auth/signin", req.nextUrl));
     }
-    // If they already have a role, redirect to dashboard
-    if (role) {
+    if (role && accountStatus === "ACTIVE") {
       return NextResponse.redirect(new URL(`/dashboard/${role}`, req.nextUrl));
+    }
+    if (role && (accountStatus === "PENDING_APPROVAL" || accountStatus === "PENDING_DETAILS")) {
+      return NextResponse.redirect(new URL("/pending-approval", req.nextUrl));
     }
     return NextResponse.next();
   }
@@ -50,7 +83,6 @@ export default auth((req) => {
     if (!isLoggedIn) {
       return NextResponse.redirect(new URL("/auth/signin", req.nextUrl));
     }
-    // Admin check happens in the layout — just allow through here
     return NextResponse.next();
   }
 
@@ -64,11 +96,15 @@ export default auth((req) => {
     if (!role) {
       return NextResponse.redirect(new URL("/auth/setup", req.nextUrl));
     }
-    // Allow access — role-specific content is handled by each page
+    if (accountStatus === "PENDING_APPROVAL" || accountStatus === "PENDING_DETAILS") {
+      return NextResponse.redirect(new URL("/pending-approval", req.nextUrl));
+    }
+    if (accountStatus === "REJECTED") {
+      return NextResponse.redirect(new URL("/pending-approval", req.nextUrl));
+    }
     return NextResponse.next();
   }
 
-  // Settings
   if (pathname.startsWith("/settings")) {
     if (!isLoggedIn) {
       return NextResponse.redirect(new URL("/auth/signin", req.nextUrl));

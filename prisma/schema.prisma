@@ -48,9 +48,13 @@ model User {
   image         String?
   password      String?
   phone         String?   @unique
-  role          String?
-  gender        String?
-  createdAt     DateTime  @default(now())
+    role           String?
+  gender         String?
+  accountStatus  String    @default("ACTIVE")
+  organization   String?
+  jobTitle       String?
+  idProofUrl     String?
+  createdAt      DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   deletedAt     DateTime?
 

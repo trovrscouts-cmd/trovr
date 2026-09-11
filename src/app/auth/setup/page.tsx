@@ -44,7 +44,7 @@ export default function SetupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = async () => {
+      const handleSubmit = async () => {
     if (!selectedRole) {
       setError("Please select a role to continue.");
       return;
@@ -55,11 +55,15 @@ export default function SetupPage() {
     try {
       const res = await setRole(selectedRole);
       if (res.success) {
-        // Force session update so JWT picks up the new role
         await update({ role: selectedRole });
-        // Small delay to let the session propagate
         await new Promise(r => setTimeout(r, 300));
-        router.push(`/dashboard/${selectedRole.toLowerCase()}`);
+
+        if (res.requiresProfessionalDetails) {
+          // Scouts and coaches fill in professional details next
+          router.push("/auth/professional-details");
+        } else {
+          router.push(`/dashboard/${selectedRole.toLowerCase()}`);
+        }
         router.refresh();
       } else {
         setError(res.error || "Failed to set role. Please try again.");

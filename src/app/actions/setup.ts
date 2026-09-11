@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 export async function setRole(role: string) {
   try {
     const session = await auth();
-    
+
     if (!session?.user?.id && !session?.user?.email) {
       return { error: "Not authenticated" };
     }
@@ -18,7 +18,6 @@ export async function setRole(role: string) {
 
     const upperRole = role.toUpperCase();
 
-    // Find user by ID first, then email
     let user;
     if (session.user.id) {
       user = await prisma.user.findUnique({ where: { id: session.user.id } });
@@ -31,36 +30,34 @@ export async function setRole(role: string) {
       return { error: "User not found. Please sign in again." };
     }
 
-    // Update role
-    const updatedUser = await prisma.user.update({
+    // Scouts and coaches need to provide professional details before admin review
+    const requiresProfessionalDetails = upperRole === "SCOUT" || upperRole === "COACH";
+    const accountStatus = requiresProfessionalDetails ? "PENDING_DETAILS" : "ACTIVE";
+
+    await prisma.user.update({
       where: { id: user.id },
-      data: { role: upperRole },
+      data: { role: upperRole, accountStatus },
     });
 
-    // Create profile if it doesn't exist
-    const existingProfile = await prisma.profile.findUnique({
-      where: { userId: user.id }
-    });
-
+    // Create profile
+    const existingProfile = await prisma.profile.findUnique({ where: { userId: user.id } });
     if (!existingProfile) {
-      await prisma.profile.create({
-        data: { userId: user.id }
-      });
+      await prisma.profile.create({ data: { userId: user.id } });
     }
 
-    // For COACH role, also create an empty CoachProfile
+    // Create CoachProfile for coaches
     if (upperRole === "COACH") {
-      const existingCoachProfile = await prisma.coachProfile.findUnique({
-        where: { userId: user.id }
-      });
+      const existingCoachProfile = await prisma.coachProfile.findUnique({ where: { userId: user.id } });
       if (!existingCoachProfile) {
-        await prisma.coachProfile.create({
-          data: { userId: user.id }
-        });
+        await prisma.coachProfile.create({ data: { userId: user.id } });
       }
     }
 
-    return { success: true, role: updatedUser.role };
+    return {
+      success: true,
+      role: upperRole,
+      requiresProfessionalDetails,
+    };
   } catch (error: any) {
     console.error("Set role error:", error);
     return { error: "Failed to set role: " + error.message };

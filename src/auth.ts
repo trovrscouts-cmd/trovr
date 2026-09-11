@@ -49,6 +49,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           name: user.name,
           image: user.image,
           role: user.role,
+          accountStatus: user.accountStatus,
         };
       }
     })
@@ -85,17 +86,34 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.name = user.name;
         token.email = user.email;
         token.image = user.image;
-        // For credentials, role is already on the user object
         token.role = (user as any).role ?? null;
+        token.accountStatus = (user as any).accountStatus ?? "ACTIVE";
+      }
+
+      // Re-fetch user data from DB
+      if (token.id) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: {
+            name: true,
+            role: true,
+            image: true,
+            accountStatus: true
+          }
+        });
+
+        if (dbUser) {
+          token.name = dbUser.name ?? token.name;
+          token.role = dbUser.role ?? null;
+          token.image = dbUser.image ?? token.image;
+          token.accountStatus = dbUser.accountStatus ?? "ACTIVE";
+        }
       }
 
       // On session update (e.g. after setRole is called)
       if (trigger === "update" && session?.role) {
         token.role = session.role;
       }
-
-      // We rely on trigger === "update" to update the token data when necessary.
-      // This prevents a slow database query on every single page load or middleware check!
 
       return token;
     },
@@ -107,6 +125,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.email = token.email as string;
         session.user.image = token.image as string;
         (session.user as any).role = token.role as string | null;
+        (session.user as any).accountStatus = token.accountStatus as string ?? "ACTIVE";
       }
       return session;
     }

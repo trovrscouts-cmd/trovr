@@ -6,7 +6,7 @@ export default async function AdminOverview() {
     totalUsers, totalPlayers, totalScouts, totalAcademies, totalCoaches,
     totalStats, totalClips, totalPosts, totalTrials, totalApplications,
     pendingScouts, pendingAcademies,
-    recentUsers
+    recentUsers, pendingApprovals
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { role: "PLAYER" } }),
@@ -20,7 +20,8 @@ export default async function AdminOverview() {
     prisma.trialApplication.count(),
     prisma.profile.count({ where: { verificationStatus: "PENDING", user: { role: "SCOUT" } } }),
     prisma.profile.count({ where: { verificationStatus: "PENDING", user: { role: "ACADEMY" } } }),
-    prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 10, include: { profile: true } })
+    prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 10, include: { profile: true } }),
+    prisma.user.count({ where: { accountStatus: "PENDING_APPROVAL" } })
   ]);
 
   const StatCard = ({ label, value, color }: { label: string; value: number; color: string }) => (
@@ -36,6 +37,21 @@ export default async function AdminOverview() {
         <h1 className="text-3xl font-bold text-white">Platform Overview</h1>
         <p className="text-white/40 mt-1">Live data from the Trovr database</p>
       </div>
+
+      {/* Alert for pending approvals */}
+      {pendingApprovals > 0 && (
+        <div className="bg-[#FF6B1A]/10 border border-[#FF6B1A]/30 rounded-xl p-4">
+          <p className="text-[#FF6B1A] font-bold">
+            🔔 {pendingApprovals} account{pendingApprovals !== 1 ? "s" : ""} pending approval
+          </p>
+          <p className="text-[#FF6B1A]/70 text-sm mt-1">
+            Scout and coach registrations are waiting for your review.{" "}
+            <a href="/admin/approvals" className="underline font-medium">
+              Review now →
+            </a>
+          </p>
+        </div>
+      )}
 
       {/* Alert for pending verifications */}
       {(pendingScouts > 0 || pendingAcademies > 0) && (

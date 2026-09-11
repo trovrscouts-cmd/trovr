@@ -55,11 +55,12 @@ export default function SetupPage() {
     try {
       const res = await setRole(selectedRole);
       if (res.success) {
-        await update({ role: selectedRole });
-        await new Promise(r => setTimeout(r, 300));
+        // Force a FULL session refresh so accountStatus is updated in the JWT
+        await update();
+        // Wait for session to propagate
+        await new Promise(r => setTimeout(r, 800));
 
         if (res.requiresProfessionalDetails) {
-          // Scouts and coaches fill in professional details next
           router.push("/auth/professional-details");
         } else {
           router.push(`/dashboard/${selectedRole.toLowerCase()}`);

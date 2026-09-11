@@ -88,7 +88,7 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-    // Dashboard paths
+      // Dashboard paths
   if (pathname.startsWith("/dashboard")) {
     if (!isLoggedIn) {
       return NextResponse.redirect(
@@ -98,14 +98,22 @@ export default auth((req) => {
     if (!role) {
       return NextResponse.redirect(new URL("/auth/setup", req.nextUrl));
     }
-    // Only block if explicitly set to pending/rejected — undefined means ACTIVE
+
     const effectiveStatus = accountStatus || "ACTIVE";
+
+    // Scouts and coaches MUST be explicitly ACTIVE — no defaulting
+    if ((role === "scout" || role === "coach") && effectiveStatus !== "ACTIVE") {
+      return NextResponse.redirect(new URL("/pending-approval", req.nextUrl));
+    }
+
+    // For other roles, only block if explicitly pending/rejected
     if (effectiveStatus === "PENDING_APPROVAL" || effectiveStatus === "PENDING_DETAILS") {
       return NextResponse.redirect(new URL("/pending-approval", req.nextUrl));
     }
     if (effectiveStatus === "REJECTED") {
       return NextResponse.redirect(new URL("/pending-approval", req.nextUrl));
     }
+
     return NextResponse.next();
   }
 

@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import ProBanner from "@/components/dashboard/ProBanner";
 import Image from "next/image";
 import FreeBanner from "@/components/dashboard/FreeBanner";
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function ScoutDashboard() {
   const session = await auth();

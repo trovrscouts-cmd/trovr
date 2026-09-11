@@ -8,7 +8,7 @@ import AcademyInviteButton from "./AcademyInviteButton";
 import ProBanner from "@/components/dashboard/ProBanner";
 import FreeBanner from "@/components/dashboard/FreeBanner";
 import Image from "next/image";
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function CoachDashboard() {
   const session = await auth();

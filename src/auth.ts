@@ -90,23 +90,30 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.accountStatus = (user as any).accountStatus ?? "ACTIVE";
       }
 
-      // Re-fetch user data from DB
+            // Re-fetch user data from DB
       if (token.id) {
-        const dbUser = await prisma.user.findUnique({
-          where: { id: token.id as string },
-          select: {
-            name: true,
-            role: true,
-            image: true,
-            accountStatus: true
-          }
-        });
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: token.id as string },
+            select: {
+              name: true,
+              role: true,
+              image: true,
+              accountStatus: true
+            }
+          });
 
-        if (dbUser) {
-          token.name = dbUser.name ?? token.name;
-          token.role = dbUser.role ?? null;
-          token.image = dbUser.image ?? token.image;
-          token.accountStatus = dbUser.accountStatus ?? "ACTIVE";
+          if (dbUser) {
+            token.name = dbUser.name ?? token.name;
+            token.role = dbUser.role ?? null;
+            token.image = dbUser.image ?? token.image;
+            // Always default to ACTIVE if field is null/undefined
+            token.accountStatus = dbUser.accountStatus || "ACTIVE";
+          }
+        } catch (e) {
+          // DB error — keep existing token values, default accountStatus to ACTIVE
+          console.error("JWT DB fetch error:", e);
+          if (!token.accountStatus) token.accountStatus = "ACTIVE";
         }
       }
 

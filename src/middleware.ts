@@ -32,12 +32,14 @@ export default auth((req) => {
     pathname.startsWith("/_next") ||
     pathname.includes(".");
 
-  // Always allow public paths
+    // Always allow public paths
   if (isPublicPath) {
+    // Redirect logged-in active users away from signin/signup
+    const effectiveStatus = accountStatus || "ACTIVE";
     if (
       isLoggedIn &&
       role &&
-      accountStatus === "ACTIVE" &&
+      effectiveStatus === "ACTIVE" &&
       (pathname.startsWith("/auth/signin") || pathname.startsWith("/auth/signup"))
     ) {
       return NextResponse.redirect(new URL(`/dashboard/${role}`, req.nextUrl));
@@ -86,7 +88,7 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  // Dashboard paths
+    // Dashboard paths
   if (pathname.startsWith("/dashboard")) {
     if (!isLoggedIn) {
       return NextResponse.redirect(
@@ -96,10 +98,12 @@ export default auth((req) => {
     if (!role) {
       return NextResponse.redirect(new URL("/auth/setup", req.nextUrl));
     }
-    if (accountStatus === "PENDING_APPROVAL" || accountStatus === "PENDING_DETAILS") {
+    // Only block if explicitly set to pending/rejected — undefined means ACTIVE
+    const effectiveStatus = accountStatus || "ACTIVE";
+    if (effectiveStatus === "PENDING_APPROVAL" || effectiveStatus === "PENDING_DETAILS") {
       return NextResponse.redirect(new URL("/pending-approval", req.nextUrl));
     }
-    if (accountStatus === "REJECTED") {
+    if (effectiveStatus === "REJECTED") {
       return NextResponse.redirect(new URL("/pending-approval", req.nextUrl));
     }
     return NextResponse.next();

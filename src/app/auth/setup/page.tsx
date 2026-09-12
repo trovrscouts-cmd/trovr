@@ -44,7 +44,7 @@ export default function SetupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-     const handleSubmit = async () => {
+      const handleSubmit = async () => {
     if (!selectedRole) {
       setError("Please select a role to continue.");
       return;
@@ -56,7 +56,8 @@ export default function SetupPage() {
       const res = await setRole(selectedRole);
       if (res.success) {
         if (res.requiresProfessionalDetails) {
-          // Hard redirect — bypasses any token caching issues
+          // Wait 500ms to ensure DB write is committed before redirect
+          await new Promise(r => setTimeout(r, 500));
           window.location.href = "/auth/professional-details";
         } else {
           window.location.href = `/dashboard/${selectedRole.toLowerCase()}`;

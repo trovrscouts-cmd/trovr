@@ -7,7 +7,6 @@ export async function registerUser(data: any) {
   try {
     const { email, password, name, role, location, playerRole, gender } = data;
 
-    // Check if user exists
     const existingUser = await prisma.user.findUnique({
       where: { email },
     });
@@ -18,14 +17,20 @@ export async function registerUser(data: any) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user and profile transactionally
+    const upperRole = role.toUpperCase();
+
+    // Scouts and coaches require admin approval
+    const requiresApproval = upperRole === "SCOUT" || upperRole === "COACH";
+    const accountStatus = requiresApproval ? "PENDING_DETAILS" : "ACTIVE";
+
     const user = await prisma.user.create({
       data: {
         email,
         name,
         password: hashedPassword,
-        role: role.toUpperCase(),
+        role: upperRole,
         gender: gender || null,
+        accountStatus,
         profile: {
           create: {
             city: location ? location.split(",")[0]?.trim() : null,
@@ -36,7 +41,18 @@ export async function registerUser(data: any) {
       },
     });
 
-    return { success: true, user: { id: user.id, email: user.email, role: user.role } };
+    // Create CoachProfile for coaches
+    if (upperRole === "COACH") {
+      await prisma.coachProfile.create({
+        data: { userId: user.id }
+      });
+    }
+
+    return {
+      success: true,
+      requiresApproval,
+      user: { id: user.id, email: user.email, role: user.role }
+    };
   } catch (error: any) {
     console.error("Registration error:", error);
     return { error: "Something went wrong during registration." };

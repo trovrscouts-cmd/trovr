@@ -47,11 +47,10 @@ function SignupForm() {
   const [playerRole, setPlayerRole] = useState("BATSMAN");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleFinalSubmit = async (e: React.FormEvent) => {
+    const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Import server action dynamically or standard if at top
+
     const { registerUser } = await import("@/app/actions/auth");
     const result = await registerUser({
       email,
@@ -78,11 +77,17 @@ function SignupForm() {
     if (signInResult?.error) {
       alert("Account created! Please sign in.");
       router.push("/auth/signin");
+      setIsSubmitting(false);
+      return;
+    }
+
+    await new Promise(r => setTimeout(r, 500));
+
+    // Scouts and coaches go to professional details first
+    if (result.requiresApproval) {
+      window.location.href = "/auth/professional-details";
     } else {
-      // Wait for session, then redirect
-      await new Promise(r => setTimeout(r, 500));
-      router.push(`/dashboard/${role}`);
-      router.refresh();
+      window.location.href = `/dashboard/${role.toLowerCase()}`;
     }
 
     setIsSubmitting(false);

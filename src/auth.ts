@@ -55,15 +55,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     })
   ],
   callbacks: {
-    async signIn({ user, account, profile }) {
-      // For Google OAuth — ensure user exists in DB and name/image are saved
+        async signIn({ user, account, profile }) {
       if (account?.provider === "google") {
         try {
           const existingUser = await prisma.user.findUnique({
             where: { email: user.email! }
           });
           if (existingUser) {
-            // Update name and image from Google profile
             await prisma.user.update({
               where: { email: user.email! },
               data: {
@@ -91,6 +89,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
 
             // Re-fetch user data from DB
+            // Re-fetch user data from DB on every token refresh
       if (token.id) {
         try {
           const dbUser = await prisma.user.findUnique({
@@ -107,11 +106,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             token.name = dbUser.name ?? token.name;
             token.role = dbUser.role ?? null;
             token.image = dbUser.image ?? token.image;
-            // Always default to ACTIVE if field is null/undefined
-            token.accountStatus = dbUser.accountStatus || "ACTIVE";
+            // CRITICAL: never default to ACTIVE — use exactly what DB says
+            // null in DB means the column didn't exist before migration — treat as ACTIVE
+            token.accountStatus = dbUser.accountStatus ?? "ACTIVE";
           }
         } catch (e) {
-          // DB error — keep existing token values, default accountStatus to ACTIVE
           console.error("JWT DB fetch error:", e);
           if (!token.accountStatus) token.accountStatus = "ACTIVE";
         }

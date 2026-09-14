@@ -70,6 +70,17 @@ export async function updateProfile(data: any) {
           coverPhoto: coverPhoto || null,
           academyId: data.academyId || null,
           academyVerified: data.academyId === oldAcademyId ? existingProfile?.academyVerified : false,
+          // Reset verification if they upload a new proof
+          highestMatchLevel: data.highestMatchLevel || null,
+            highestLevelProofUrl: data.highestLevelProofUrl || null,
+            highestLevelVerified: (() => {
+              if (!data.highestLevelProofUrl) return false;
+              if (data.highestLevelProofUrl === existingProfile?.highestLevelProofUrl) {
+                return existingProfile?.highestLevelVerified || false;
+              }
+              return false;
+            })(),
+          
         },
         create: {
           userId: session?.user?.id as string,

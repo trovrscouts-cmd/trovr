@@ -1,5 +1,6 @@
 "use client";
 import { X, Target, Zap, Shield, Activity } from "lucide-react";
+import { getMatchLevelLabel, getMatchLevelColor } from "@/lib/matchLevels";
 
 interface MatchDetailProps {
   stat: any;
@@ -38,9 +39,13 @@ export default function MatchDetailModal({ stat, onClose }: MatchDetailProps) {
             <div className="flex items-center gap-3 mt-1 text-sm text-[#8B949E]">
               <span>{new Date(stat.date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</span>
               <span>·</span>
-              <span className="px-2 py-0.5 rounded-full bg-[#FF6B1A]/20 text-[#FF6B1A] text-xs font-medium">
+                            <span className="px-2 py-0.5 rounded-full bg-[#FF6B1A]/20 text-[#FF6B1A] text-xs font-medium">
                 {stat.matchType === "ONE_DAY" ? "One Day" : stat.matchType === "MULTI_DAY" ? "Multi Day" : "T20"}
               </span>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getMatchLevelColor(stat.matchLevel || "CLUB")}`}>
+                {getMatchLevelLabel(stat.matchLevel || "CLUB")}
+              </span>
+              
               <span>·</span>
               <span>{stat.venue}</span>
             </div>

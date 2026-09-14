@@ -10,6 +10,7 @@ import { addPlayerStat } from "@/app/actions/player";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import FileUpload from "@/components/ui/FileUpload";
+import { MATCH_LEVELS } from "@/lib/matchLevels";
 
 interface StatFormProps {
   onSuccess: () => void;
@@ -23,7 +24,9 @@ export default function StatForm({ onSuccess, playerName, targetUserId }: StatFo
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   
   // Base fields
+    // Base fields
   const [matchType, setMatchType] = useState<string>("T20");
+  const [matchLevel, setMatchLevel] = useState<string>("CLUB");
   const [opponent, setOpponent] = useState("");
   const [venue, setVenue] = useState("");
   const [date, setDate] = useState("");
@@ -118,9 +121,9 @@ export default function StatForm({ onSuccess, playerName, targetUserId }: StatFo
   const showBowling = ["BOWLING", "BOTH"].includes(rolePlayed);
   const showKeeper = rolePlayed === "WICKETKEEPER_BATTING";
 
-  const buildFormData = () => {
+    const buildFormData = () => {
     return {
-      matchType, opponent, venue, date, rolePlayed,
+      matchType, matchLevel, opponent, venue, date, rolePlayed,
       runsScored: isMultiDay ? undefined : (runsScored === "" ? undefined : runsScored),
       ballsFaced: isMultiDay ? undefined : (ballsFaced === "" ? undefined : ballsFaced),
       fours: isMultiDay ? undefined : (fours === "" ? undefined : fours),
@@ -360,7 +363,7 @@ export default function StatForm({ onSuccess, playerName, targetUserId }: StatFo
 
       {/* Match Details */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#152018] p-4 rounded-xl border border-[#1E3320]">
-        <div>
+                <div>
           <Label className="text-[#8B949E]">Match Format</Label>
           <Select value={matchType} onValueChange={v => { if (v) setMatchType(v); }}>
             <SelectTrigger className="bg-[#0D1F0F] border-[#1E3320]"><SelectValue /></SelectTrigger>
@@ -368,6 +371,19 @@ export default function StatForm({ onSuccess, playerName, targetUserId }: StatFo
               <SelectItem value="T20">T20 / Short Form</SelectItem>
               <SelectItem value="ONE_DAY">One Day (50 Over)</SelectItem>
               <SelectItem value="MULTI_DAY">Multi Day / Test</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label className="text-[#8B949E]">Match Level</Label>
+          <Select value={matchLevel} onValueChange={v => { if (v) setMatchLevel(v); }}>
+            <SelectTrigger className="bg-[#0D1F0F] border-[#1E3320]"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {MATCH_LEVELS.map(level => (
+                <SelectItem key={level.value} value={level.value}>
+                  {level.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

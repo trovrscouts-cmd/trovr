@@ -5,6 +5,7 @@ import StatForm from "./StatForm";
 import MatchDetailModal from "@/components/stats/MatchDetailModal";
 import { Plus, ChevronRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getMatchLevelLabel, getMatchLevelColor } from "@/lib/matchLevels";
 
 export default function StatsViewClient({ stats, playerName, targetUserId }: { stats: any[], playerName: string, targetUserId?: string }) {
   const [showForm, setShowForm] = useState(false);
@@ -91,10 +92,14 @@ export default function StatsViewClient({ stats, playerName, targetUserId }: { s
               >
                 <div>
                   <h3 className="font-bold text-white">{stat.opponent}</h3>
-                  <div className="flex items-center gap-3 mt-1 text-xs text-[#8B949E]">
+                                    <div className="flex items-center gap-3 mt-1 text-xs text-[#8B949E] flex-wrap">
                     <span>{new Date(stat.date).toLocaleDateString()}</span>
                     <span>·</span>
                     <span className="text-[#FF6B1A] font-medium">{stat.matchType.replace("_", " ")}</span>
+                    <span>·</span>
+                    <span className={`px-2 py-0.5 rounded-full font-medium ${getMatchLevelColor(stat.matchLevel || "CLUB")}`}>
+                      {getMatchLevelLabel(stat.matchLevel || "CLUB")}
+                    </span>
                     {stat.scorecardVerified && (
                       <>
                         <span>·</span>

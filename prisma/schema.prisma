@@ -137,9 +137,12 @@ model Profile {
   bcciAffiliated  Boolean @default(false)
   facilities      String? @db.Text
 
-  academyId       String?
-  academyVerified Boolean @default(false)
-
+  academyId              String?
+  academyVerified        Boolean @default(false)
+  highestMatchLevel      String?
+  highestLevelProofUrl   String?
+  highestLevelVerified   Boolean @default(false)
+  highestLevelVerifiedAt DateTime?
   boostedUntil DateTime?
 
   views Int @default(0)
@@ -187,7 +190,8 @@ model PlayerStat {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   date       DateTime
-  matchType  String
+  matchType   String
+  matchLevel  String  @default("CLUB")
   opponent   String
   venue      String
   rolePlayed String

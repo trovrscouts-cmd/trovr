@@ -10,6 +10,7 @@ import { getEmbedUrl } from "@/lib/utils/youtube";
 import MatchStatsTable from "@/components/player/MatchStatsTable";
 import VerifiedBadges from "@/components/ui/VerifiedBadges";
 import ReportButton from "@/components/ui/ReportButton";
+import { getMatchLevelLabel, getMatchLevelColor } from "@/lib/matchLevels";
 
 export default async function PublicPlayerProfile({ params }: { params: { id: string } }) {
   const { id } = await params;
@@ -89,6 +90,14 @@ export default async function PublicPlayerProfile({ params }: { params: { id: st
                 academyVerified={profile?.academyVerified}
                 role={player.role || undefined}
               />
+
+              {(profile as any)?.highestMatchLevel && (
+  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${getMatchLevelColor((profile as any).highestMatchLevel)}`}>
+    {(profile as any).highestLevelVerified ? "✓ " : ""}
+    {getMatchLevelLabel((profile as any).highestMatchLevel)}
+    {!(profile as any).highestLevelVerified && (profile as any).highestLevelProofUrl ? " (Pending)" : ""}
+  </span>
+)}
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-2 text-muted-foreground">
                 <span className="flex items-center gap-1"><MapPin className="w-4 h-4"/> {profile?.city || "Unknown"}, {profile?.state || "Location"}</span>
                 <span>•</span>

@@ -38,6 +38,7 @@ export async function addPlayerStat(data: any) {
         userId: effectiveUserId,
         date: new Date(data.date),
         matchType: data.matchType,
+        matchLevel: data.matchLevel || "CLUB",
         opponent: data.opponent,
         venue: data.venue,
         rolePlayed: data.rolePlayed,

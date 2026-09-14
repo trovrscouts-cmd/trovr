@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { updateProfile } from "@/app/actions/profile";
 import FileUpload from "@/components/ui/FileUpload";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { MATCH_LEVELS } from "@/lib/matchLevels";
 
 export default function ProfileForm({ user, profile, academies = [], coaches = [] }: { user: any, profile: any, academies?: any[], coaches?: any[] }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -15,6 +16,10 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
   const [profileImage, setProfileImage] = useState(user.image || "");
   const [coverPhoto, setCoverPhoto] = useState(profile.coverPhoto || "");
   const [selectedCoachIds, setSelectedCoachIds] = useState<string[]>(profile.coachIds || []);
+  const [highestMatchLevel, setHighestMatchLevel] = useState(profile.highestMatchLevel || "");
+  const [highestLevelProof, setHighestLevelProof] = useState(profile.highestLevelProofUrl || "");
+  const LEVELS_REQUIRING_PROOF = ["DISTRICT", "STATE", "NATIONAL", "INTERNATIONAL"];
+  const requiresProof = LEVELS_REQUIRING_PROOF.includes(highestMatchLevel);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -207,6 +212,83 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
         </CardContent>
       </Card>
 
+            <Card>
+        <CardHeader>
+          <CardTitle className="text-white">Highest Match Level</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-muted-foreground text-sm">
+            Select the highest level of competitive cricket you have played. 
+            District level and above require a certificate or proof for verification.
+          </p>
+
+          <input type="hidden" name="highestMatchLevel" value={highestMatchLevel} />
+          <input type="hidden" name="highestLevelProofUrl" value={highestLevelProof} />
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {MATCH_LEVELS.map(level => (
+              <button
+                key={level.value}
+                type="button"
+                onClick={() => {
+                  setHighestMatchLevel(level.value);
+                  if (!LEVELS_REQUIRING_PROOF.includes(level.value)) {
+                    setHighestLevelProof("");
+                  }
+                }}
+                className={`p-3 rounded-xl border-2 text-sm font-medium text-left transition-all ${
+                  highestMatchLevel === level.value
+                    ? "border-[#FF6B1A] bg-[#FF6B1A]/10 text-white"
+                    : "border-[#1E3320] bg-[#0D1F0F] text-[#8B949E] hover:border-[#FF6B1A]/40"
+                }`}
+              >
+                {level.label}
+                {LEVELS_REQUIRING_PROOF.includes(level.value) && (
+                  <span className="block text-[10px] mt-0.5 text-[#FF6B1A]">Proof required</span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {requiresProof && (
+            <div className="space-y-2 mt-4 p-4 bg-[#0D1F0F] rounded-xl border border-[#FF6B1A]/20">
+              <Label>Upload Certificate / Proof *</Label>
+              <p className="text-xs text-[#8B949E]">
+                Upload your selection letter, certificate, or any official document proving you played at {highestMatchLevel.toLowerCase()} level. 
+                Admin will verify this and add a badge to your profile.
+              </p>
+              <FileUpload
+                value={highestLevelProof}
+                onChange={setHighestLevelProof}
+                accept="image/*,application/pdf"
+                folder="trovr/level-proofs"
+                label="Upload certificate or proof document"
+                previewType="image"
+                maxSizeMB={10}
+              />
+              {profile.highestLevelVerified ? (
+                <div className="flex items-center gap-2 text-[#22C55E] text-sm mt-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Verified by Trovr admin
+                </div>
+              ) : profile.highestLevelProofUrl ? (
+                <p className="text-[#F5C842] text-xs mt-2">⏳ Proof uploaded — pending admin verification</p>
+              ) : null}
+            </div>
+          )}
+
+          {!requiresProof && highestMatchLevel && (
+            <div className="p-3 bg-[#0D1F0F] rounded-xl border border-[#1E3320]">
+              <p className="text-[#8B949E] text-xs">
+                {highestMatchLevel === "CLUB" || !highestMatchLevel
+                  ? "Club level and below don't require any verification."
+                  : "This level doesn't require proof — it will be shown directly on your profile."}
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+      
       <Card>
         <CardHeader>
           <CardTitle className="text-white">Profile Photos</CardTitle>

@@ -71,6 +71,22 @@ export async function addPlayerStat(data: any) {
         innings2Fours: data.innings2Fours,
         innings2Sixes: data.innings2Sixes,
         innings2Dismissal: data.innings2Dismissal,
+
+        innings1Overs: data.innings1Overs,
+        innings1Maidens: data.innings1Maidens,
+        innings1RC: data.innings1RC,
+        innings1Wickets: data.innings1Wickets,
+        innings1Dots: data.innings1Dots,
+        innings1Wides: data.innings1Wides,
+        innings1NoBalls: data.innings1NoBalls,
+
+        innings2Overs: data.innings2Overs,
+        innings2Maidens: data.innings2Maidens,
+        innings2RC: data.innings2RC,
+        innings2Wickets: data.innings2Wickets,
+        innings2Dots: data.innings2Dots,
+        innings2Wides: data.innings2Wides,
+        innings2NoBalls: data.innings2NoBalls,
         
         scorecardUrl: data.scorecardUrl,
         scorecardVerified: data.scorecardVerified,

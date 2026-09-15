@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { Zap, X } from "lucide-react";
+import { Zap } from "lucide-react";
 
 interface UpgradePromptProps {
   message: string;
-  onDismiss?: () => void;
+  className?: string;
 }
 
-export default function UpgradePrompt({ message, onDismiss }: UpgradePromptProps) {
+export default function UpgradePrompt({ message, className = "" }: UpgradePromptProps) {
   return (
-    <div className="bg-[#FF6B1A]/10 border border-[#FF6B1A]/30 rounded-xl p-4">
+    <div className={`bg-[#FF6B1A]/10 border border-[#FF6B1A]/30 rounded-xl p-4 ${className}`}>
       <div className="flex items-start gap-3">
         <div className="p-1.5 bg-[#FF6B1A]/20 rounded-lg shrink-0">
           <Zap className="w-4 h-4 text-[#FF6B1A]" />
@@ -23,11 +23,6 @@ export default function UpgradePrompt({ message, onDismiss }: UpgradePromptProps
             <Zap className="w-3 h-3" /> Upgrade to Pro
           </Link>
         </div>
-        {onDismiss && (
-          <button onClick={onDismiss} className="p-1 text-[#8B949E] hover:text-white">
-            <X className="w-4 h-4" />
-          </button>
-        )}
       </div>
     </div>
   );

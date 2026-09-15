@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import TrialApplyButton from "./TrialApplyButton";
 import BackButton from "@/components/ui/BackButton";
+import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
+import Link from "next/link";
 
 export default async function PlayerTrialsPage() {
   const session = await auth();
@@ -20,13 +22,51 @@ export default async function PlayerTrialsPage() {
     orderBy: { date: "asc" },
   });
 
+    const sub = await getUserSubscription(session.user.id);
+
+  const thisMonthStart = new Date();
+  thisMonthStart.setDate(1);
+  thisMonthStart.setHours(0, 0, 0, 0);
+
+  const monthlyApplicationCount = sub.isFree ? await prisma.trialApplication.count({
+    where: {
+      playerId: session.user.id,
+      appliedAt: { gte: thisMonthStart }
+    }
+  }) : 0;
+
+  const isAtTrialLimit = sub.isFree && monthlyApplicationCount >= FREE_LIMITS.player.maxTrialApplicationsPerMonth;
+
   return (
+    
     <div className="max-w-4xl mx-auto flex flex-col gap-6">
       <BackButton />
       <div>
         <h1 className="text-3xl font-heading font-bold text-white">Open Trials</h1>
         <p className="text-[#8B949E] mt-1">Trials posted by scouts and academies on Trovr.</p>
       </div>
+
+      {sub.isFree && (
+        <div className={`rounded-xl p-3 flex items-center justify-between border ${
+          isAtTrialLimit ? "bg-red-500/10 border-red-500/30" : "bg-[#152018] border-[#1E3320]"
+        }`}>
+          <div>
+            <p className={`text-sm font-bold ${isAtTrialLimit ? "text-red-400" : "text-white"}`}>
+              {isAtTrialLimit
+                ? "Trial application limit reached for this month"
+                : `${monthlyApplicationCount} / ${FREE_LIMITS.player.maxTrialApplicationsPerMonth} applications used this month`}
+            </p>
+            <p className="text-xs text-[#8B949E] mt-0.5">
+              {isAtTrialLimit ? "Upgrade to Pro for unlimited applications" : "Resets on the 1st of each month"}
+            </p>
+          </div>
+          {isAtTrialLimit && (
+            <Link href="/pricing" className="px-3 py-1.5 bg-[#FF6B1A] text-white text-xs font-bold rounded-lg">
+              Upgrade →
+            </Link>
+          )}
+        </div>
+      )}
 
       {trials.length === 0 ? (
         <div className="bg-[#152018] border border-dashed border-[#1E3320] rounded-2xl p-12 text-center">
@@ -81,12 +121,13 @@ export default async function PlayerTrialsPage() {
                 </div>
                 
                 <TrialApplyButton
-                  trialId={trial.id}
-                  hasApplied={hasApplied}
-                  applicationStatus={applicationStatus}
-                  isPast={isPast}
-                  applyLink={trial.applyLink}
-                />
+  trialId={trial.id}
+  hasApplied={hasApplied}
+  applicationStatus={applicationStatus}
+  isPast={isPast}
+  applyLink={trial.applyLink || undefined}
+  isLimitReached={isAtTrialLimit}
+/>
               </div>
             );
           })}

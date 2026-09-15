@@ -16,6 +16,29 @@ export async function POST(req: Request) {
   const trial = await prisma.trialAnnouncement.findUnique({ where: { id: trialId } });
   if (!trial) return NextResponse.json({ error: "Trial not found" }, { status: 404 });
 
+      // CHECK FREE LIMIT
+    const { getUserSubscription, FREE_LIMITS } = await import("@/lib/subscription");
+    const sub = await getUserSubscription(session.user.id);
+
+    if (sub.isFree) {
+      const thisMonthStart = new Date();
+      thisMonthStart.setDate(1);
+      thisMonthStart.setHours(0, 0, 0, 0);
+
+      const monthlyCount = await prisma.trialApplication.count({
+        where: {
+          playerId: session.user.id,
+          appliedAt: { gte: thisMonthStart }
+        }
+      });
+
+      if (monthlyCount >= FREE_LIMITS.player.maxTrialApplicationsPerMonth) {
+        return NextResponse.json({
+          error: `Free plan limit: ${FREE_LIMITS.player.maxTrialApplicationsPerMonth} trial applications per month. Upgrade to Pro for unlimited applications.`,
+          upgradeRequired: true,
+        }, { status: 403 });
+      }
+    }
   await prisma.trialApplication.create({
     data: { trialId, playerId: session.user.id, status: "PENDING" }
   });

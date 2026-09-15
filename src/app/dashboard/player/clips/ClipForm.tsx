@@ -113,7 +113,6 @@ export default function ClipForm() {
 
       setIsUploading(false);
 
-      // Step 2: Save clip metadata via server action (plain object, not FormData)
       const result = await addPlayerClip({
         url: uploadData.secure_url,
         title,
@@ -122,7 +121,12 @@ export default function ClipForm() {
         durationSeconds: Math.round(videoDuration || 0),
       });
 
-      if (result.error) {
+      if (result?.upgradeRequired) {
+        setMessage({
+          type: "error",
+          text: result.error + " Visit /pricing to upgrade."
+        });
+      } else if (result?.error) {
         setMessage({ type: "error", text: result.error });
       } else {
         setMessage({ type: "success", text: "Clip uploaded successfully!" });

@@ -18,6 +18,22 @@ export async function addPlayerStat(data: any) {
   }
 
   try {
+    // CHECK FREE LIMIT
+    const { getUserSubscription, FREE_LIMITS } = await import("@/lib/subscription");
+    const sub = await getUserSubscription(session.user.id);
+
+    if (sub.isFree) {
+      const statCount = await prisma.playerStat.count({
+        where: { userId: session.user.id }
+      });
+      if (statCount >= FREE_LIMITS.player.maxStatEntries) {
+        return {
+          error: `You have reached the free plan limit of ${FREE_LIMITS.player.maxStatEntries} match entries. Upgrade to Pro for unlimited stats.`,
+          upgradeRequired: true,
+        };
+      }
+    }
+    // ... rest of existing addPlayerStat code stays exactly the same
     const effectiveUserId = await getEffectiveUserId(session.user.id, data.targetUserId);
 
     const { isPro } = await getUserSubscription(effectiveUserId);
@@ -109,6 +125,23 @@ export async function addPlayerClip(data: any) {
   }
 
   try {
+    // CHECK FREE LIMIT
+    const { getUserSubscription, FREE_LIMITS } = await import("@/lib/subscription");
+    const sub = await getUserSubscription(session.user.id);
+
+    if (sub.isFree) {
+      const clipCount = await prisma.performanceClip.count({
+        where: { userId: session.user.id }
+      });
+      if (clipCount >= FREE_LIMITS.player.maxClips) {
+        return {
+          error: `You have reached the free plan limit of ${FREE_LIMITS.player.maxClips} clips. Upgrade to Pro for unlimited clips.`,
+          upgradeRequired: true,
+        };
+      }
+    }
+    // ... rest of existing addPlayerClip code stays exactly the same
+
     if (!data.url) {
       return { error: "Video URL is missing. Please try uploading again." };
     }

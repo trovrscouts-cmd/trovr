@@ -88,11 +88,11 @@ export default async function PlayerDashboard() {
   if (maxWickets === -1) bestFigStr = "-";
 
 
-
   return (
+    
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
       <ProBanner />
-      <FreeBanner feature="Upgrade to log unlimited stats, see who views your profile, and get weekly AI reports" />
+      <FreeBanner feature="Upgrade to Pro to unlock unlimited stats, clips, trials, AI reports, and see who views your profile." />
       <div>
         <h1 className="text-3xl font-heading font-bold mb-2 text-white">Welcome back, {session.user.name || "Player"}!</h1>
         <p className="text-muted-foreground">Here's what's happening with your profile today.</p>

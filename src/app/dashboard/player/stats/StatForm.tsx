@@ -262,8 +262,21 @@ export default function StatForm({ onSuccess, playerName, targetUserId }: StatFo
         return;
       }
 
-      const finalData = { ...stats, scorecardUrl: imageUrls[0], scorecardUrls: imageUrls.join(","), scorecardVerified: true, targetUserId };
-      await addPlayerStat(finalData);
+            const finalData = { ...stats, scorecardUrl: imageUrls[0], scorecardUrls: imageUrls.join(","), scorecardVerified: true, targetUserId };
+      const result = await addPlayerStat(finalData);
+
+      if (result?.upgradeRequired) {
+        setVerificationError(result.error || "Upgrade to Pro to log more matches.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (result?.error) {
+        setVerificationError(result.error);
+        setIsSubmitting(false);
+        return;
+      }
+
       toast.success("Match verified & saved successfully!");
       onSuccess();
     } catch (e: any) {

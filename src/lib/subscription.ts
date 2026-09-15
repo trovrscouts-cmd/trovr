@@ -51,7 +51,7 @@ export async function getUserSubscription(userId: string): Promise<SubscriptionI
 
 export const FREE_LIMITS = {
   player: {
-    maxStatEntries: 10,
+    maxStatEntries: 5,
     maxClips: 5,
     maxTrialApplicationsPerMonth: 3,
     canInitiateMessages: false,
@@ -74,4 +74,11 @@ export const FREE_LIMITS = {
     maxStudents: 5,
     canInitiateMessages: false,
   }
+  
 };
+export function getPlanId(role: string, period: string): string {
+  const key = `PLAN_${role.toUpperCase()}_${period.toUpperCase()}`;
+  const planId = process.env[key];
+  if (!planId) throw new Error(`Plan ID not found for ${key}`);
+  return planId;
+}

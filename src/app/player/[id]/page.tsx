@@ -11,11 +11,19 @@ import MatchStatsTable from "@/components/player/MatchStatsTable";
 import VerifiedBadges from "@/components/ui/VerifiedBadges";
 import ReportButton from "@/components/ui/ReportButton";
 import { getMatchLevelLabel, getMatchLevelColor } from "@/lib/matchLevels";
+import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
+import Link from "next/link";
 
 export default async function PublicPlayerProfile({ params }: { params: { id: string } }) {
   const { id } = await params;
   const session = await auth();
   const isOwner = session?.user?.id === id;
+
+  let scoutIsPro = true;
+  if (session?.user?.id) {
+    const sub = await getUserSubscription(session.user.id);
+    scoutIsPro = sub.isPro;
+  }
 
   const player = await prisma.user.findUnique({
     where: { id },
@@ -92,12 +100,13 @@ export default async function PublicPlayerProfile({ params }: { params: { id: st
               />
 
               {(profile as any)?.highestMatchLevel && (
-  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${getMatchLevelColor((profile as any).highestMatchLevel)}`}>
-    {(profile as any).highestLevelVerified ? "✓ " : ""}
-    {getMatchLevelLabel((profile as any).highestMatchLevel)}
-    {!(profile as any).highestLevelVerified && (profile as any).highestLevelProofUrl ? " (Pending)" : ""}
-  </span>
-)}
+                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${getMatchLevelColor((profile as any).highestMatchLevel)}`}>
+                  {(profile as any).highestLevelVerified ? "✓ " : ""}
+                  {getMatchLevelLabel((profile as any).highestMatchLevel)}
+                  {!(profile as any).highestLevelVerified && (profile as any).highestLevelProofUrl ? " (Pending)" : ""}
+                </span>
+              )}
+
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mt-2 text-muted-foreground">
                 <span className="flex items-center gap-1"><MapPin className="w-4 h-4"/> {profile?.city || "Unknown"}, {profile?.state || "Location"}</span>
                 <span>•</span>
@@ -243,23 +252,37 @@ export default async function PublicPlayerProfile({ params }: { params: { id: st
               </div>
               
               {clips.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {clips.map(clip => (
-                    <Card key={clip.id} className="overflow-hidden bg-card/50">
-                      <div className="aspect-video bg-muted">
-                        <iframe 
-                          src={getEmbedUrl(clip.url)}
-                          className="w-full h-full border-0"
-                          allowFullScreen
-                        />
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {(scoutIsPro ? clips : clips.slice(0, FREE_LIMITS.scout.maxClipsPerPlayer || 2)).map((clip) => (
+                      <Card key={clip.id} className="overflow-hidden bg-card/50">
+                        <div className="aspect-video bg-muted">
+                          <iframe 
+                            src={getEmbedUrl(clip.url)}
+                            className="w-full h-full border-0"
+                            allowFullScreen
+                          />
+                        </div>
+                        <div className="p-4">
+                          <h3 className="font-semibold text-white mb-1">{clip.title}</h3>
+                          <p className="text-sm text-muted-foreground line-clamp-2">{clip.description}</p>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+
+                  {!scoutIsPro && clips.length > 2 && (
+                    <div className="bg-[#FF6B1A]/10 border border-[#FF6B1A]/30 rounded-xl p-4 flex items-center justify-between mt-4">
+                      <div>
+                        <p className="text-white font-bold text-sm">{clips.length - 2} more clips available</p>
+                        <p className="text-[#8B949E] text-xs mt-0.5">Upgrade to Pro to view all player clips</p>
                       </div>
-                      <div className="p-4">
-                        <h3 className="font-semibold text-white mb-1">{clip.title}</h3>
-                        <p className="text-sm text-muted-foreground line-clamp-2">{clip.description}</p>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
+                      <Link href="/pricing" className="px-3 py-1.5 bg-[#FF6B1A] text-white text-xs font-bold rounded-lg whitespace-nowrap">
+                        Upgrade →
+                      </Link>
+                    </div>
+                  )}
+                </>
               ) : (
                 <Card className="border-dashed bg-muted/20">
                   <CardContent className="p-8 text-center text-muted-foreground">

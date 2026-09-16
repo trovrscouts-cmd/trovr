@@ -10,6 +10,8 @@ import ShortlistButton from "./ShortlistButton";
 import BackButton from "@/components/ui/BackButton";
 import VerifiedBadges from "@/components/ui/VerifiedBadges";
 import { requireActiveAccount } from "@/lib/checkAccountStatus";
+import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
+import { Zap } from "lucide-react";
 
 export default async function ScoutDiscoverPage({
   searchParams,
@@ -49,6 +51,10 @@ export default async function ScoutDiscoverPage({
 
   const shortlistMap = new Map(shortlistedPlayerIds.map(s => [s.playerId, s.status]));
 
+  const sub = await getUserSubscription(userId);
+  const shortlistCount = shortlistedPlayerIds.length;
+  const isAtShortlistLimit = sub.isFree && shortlistCount >= FREE_LIMITS.scout.maxShortlist;
+
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
       <BackButton />
@@ -56,6 +62,32 @@ export default async function ScoutDiscoverPage({
         <h1 className="text-3xl font-heading font-bold mb-2 text-white">Discover Talent</h1>
         <p className="text-muted-foreground">Find the next generation of cricket stars.</p>
       </div>
+
+      {sub.isFree && (
+        <div className={`rounded-xl p-3 flex items-center justify-between border ${
+          isAtShortlistLimit
+            ? "bg-red-500/10 border-red-500/30"
+            : "bg-[#152018] border-[#1E3320]"
+        }`}>
+          <div>
+            <p className={`text-sm font-bold ${isAtShortlistLimit ? "text-red-400" : "text-white"}`}>
+              {isAtShortlistLimit
+                ? "Shortlist full — upgrade to add more players"
+                : `${shortlistCount} / ${FREE_LIMITS.scout.maxShortlist} shortlist slots used`}
+            </p>
+            <p className="text-xs text-[#8B949E] mt-0.5">
+              {isAtShortlistLimit
+                ? "Pro gives you unlimited shortlist slots"
+                : `${FREE_LIMITS.scout.maxShortlist - shortlistCount} slots remaining on free plan`}
+            </p>
+          </div>
+          {isAtShortlistLimit && (
+            <Link href="/pricing" className="px-3 py-1.5 bg-[#FF6B1A] text-white text-xs font-bold rounded-lg whitespace-nowrap">
+              Upgrade →
+            </Link>
+          )}
+        </div>
+      )}
 
       {/* Search and Filters */}
       <Card className="bg-card/50 border-border">
@@ -175,7 +207,11 @@ export default async function ScoutDiscoverPage({
                       <Mail className="w-4 h-4" />
                     </Button>
                   </Link>
-                  <ShortlistButton playerId={player.id} isShortlisted={isShortlisted} />
+                  <ShortlistButton
+                    playerId={player.id}
+                    isShortlisted={isShortlisted}
+                    isLimitReached={isAtShortlistLimit && !isShortlisted}
+                  />
                 </div>
               </CardContent>
             </Card>

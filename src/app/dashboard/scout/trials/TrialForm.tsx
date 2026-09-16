@@ -8,7 +8,13 @@ import { Label } from "@/components/ui/label";
 import { createTrialAnnouncement } from "@/app/actions/trials";
 import { Loader2 } from "lucide-react";
 
-export default function TrialForm() {
+export default function TrialForm({
+  isAtLimit = false,
+  limitMessage = ""
+}: {
+  isAtLimit?: boolean;
+  limitMessage?: string;
+}) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{type: "error"|"success", text: string} | null>(null);
 
@@ -32,7 +38,27 @@ export default function TrialForm() {
     setIsSubmitting(false);
   };
 
+  if (isAtLimit) {
+    return (
+      <div className="bg-[#FF6B1A]/10 border border-[#FF6B1A]/30 rounded-2xl p-8 text-center">
+        <div className="w-12 h-12 bg-[#FF6B1A]/20 rounded-full flex items-center justify-center mx-auto mb-4">
+          <Loader2 className="w-6 h-6 text-[#FF6B1A]" />
+        </div>
+        <p className="text-white font-bold mb-1">Trial post limit reached</p>
+        <p className="text-[#8B949E] text-sm mb-4">{limitMessage}</p>
+        
+        <a
+          href="/pricing"
+          className="px-6 py-2.5 bg-[#FF6B1A] text-white font-bold rounded-xl hover:bg-[#FF6B1A]/90 inline-block text-sm"
+        >
+          Upgrade to Pro →
+        </a>
+      </div>
+    );
+  }
+
   return (
+    
     <Card className="sticky top-6">
       <CardHeader>
         <CardTitle className="text-white">Post a New Trial</CardTitle>

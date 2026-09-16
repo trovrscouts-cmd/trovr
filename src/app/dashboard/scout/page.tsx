@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import ProBanner from "@/components/dashboard/ProBanner";
 import Image from "next/image";
 import FreeBanner from "@/components/dashboard/FreeBanner";
+import { getUserSubscription } from "@/lib/subscription";
+
 export const dynamic = "force-dynamic";
 
 export default async function ScoutDashboard() {
@@ -17,7 +19,7 @@ export default async function ScoutDashboard() {
 
   // Check account status directly from DB — not from token
   const currentUser = await prisma.user.findUnique({
-  where: { id: session.user!.id as string },
+    where: { id: session.user!.id as string },
     select: { accountStatus: true, role: true }
   });
 
@@ -40,6 +42,8 @@ export default async function ScoutDashboard() {
     redirect("/dashboard");
   }
 
+  const sub = await getUserSubscription(user.id);
+
     // Get all counts in parallel
   const [shortlistCount, activeTrialsCount, recentNotesCount, newPlayers] = await Promise.all([
     prisma.scoutShortlist.count({
@@ -61,9 +65,13 @@ export default async function ScoutDashboard() {
       take: 4,
     })
   ]);
+  
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
+      <ProBanner />
+      <FreeBanner feature="Upgrade to Pro for unlimited shortlisting, advanced filters, unlimited AI assistant, and the ability to message players first." />
+
       <div>
         <h1 className="text-3xl font-heading font-bold mb-2 text-white">Welcome, {user.name}!</h1>
         <p className="text-muted-foreground">Here's your scouting overview for today.</p>

@@ -61,6 +61,7 @@ export const FREE_LIMITS = {
     maxShortlist: 10,
     maxTrialPostsPerMonth: 2,
     maxAiMessagesPerDay: 10,
+    maxClipsPerPlayer: 2,
     canInitiateMessages: false,
     canSeeAllClips: false,
   },

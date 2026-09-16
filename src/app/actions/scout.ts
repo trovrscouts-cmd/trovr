@@ -8,20 +8,24 @@ import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
 export async function addToShortlist(playerId: string) {
   try {
     const session = await auth();
+
     if (!session?.user?.id) {
       return { success: false, error: "Not authenticated" };
     }
 
     const scoutId = session.user.id;
 
-    const { isPro } = await getUserSubscription(scoutId);
+    const sub = await getUserSubscription(scoutId);
 
-    if (!isPro) {
-      const count = await prisma.scoutShortlist.count({ where: { scoutId } });
+    if (sub.isFree) {
+      const count = await prisma.scoutShortlist.count({
+        where: { scoutId }
+      });
+
       if (count >= FREE_LIMITS.scout.maxShortlist) {
         return {
           success: false,
-          error: `Free plan limit reached (${FREE_LIMITS.scout.maxShortlist} players). Upgrade to Pro for unlimited shortlisting.`,
+          error: `Free plan limit: ${FREE_LIMITS.scout.maxShortlist} players in shortlist. Upgrade to Pro for unlimited shortlisting.`,
           upgradeRequired: true,
         };
       }
@@ -53,16 +57,21 @@ export async function addToShortlist(playerId: string) {
     revalidatePath("/dashboard/scout/discover");
     revalidatePath("/dashboard/scout/shortlist");
     revalidatePath("/dashboard/scout");
+
     return { success: true };
   } catch (error: any) {
     console.error("Failed to add to shortlist - FULL ERROR:", error);
-    return { success: false, error: "Could not save to shortlist: " + (error.message || "Unknown error") };
+    return {
+      success: false,
+      error: "Could not save to shortlist: " + (error.message || "Unknown error")
+    };
   }
 }
 
 export async function updateShortlistStatus(shortlistId: string, status: string) {
   try {
     const session = await auth();
+
     if (!session?.user?.id) {
       return { success: false, error: "Not authenticated" };
     }
@@ -73,6 +82,7 @@ export async function updateShortlistStatus(shortlistId: string, status: string)
     });
 
     revalidatePath("/dashboard/scout/shortlist");
+
     return { success: true };
   } catch (error: any) {
     console.error("Failed to update status:", error);

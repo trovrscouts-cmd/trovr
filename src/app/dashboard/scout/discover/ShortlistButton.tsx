@@ -3,19 +3,21 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BookmarkPlus, BookmarkCheck, Loader2 } from "lucide-react";
 import { addToShortlist } from "@/app/actions/scout";
+import Link from "next/link";
 
 export default function ShortlistButton({
   playerId,
-  isShortlisted = false
+  isShortlisted = false,
+  isLimitReached = false,
 }: {
   playerId: string;
   isShortlisted?: boolean;
+  isLimitReached?: boolean;
 }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(isShortlisted);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // If already shortlisted, show nothing (requirement: remove save button)
   if (saved) {
     return (
       <div
@@ -27,6 +29,19 @@ export default function ShortlistButton({
     );
   }
 
+  if (isLimitReached) {
+    return (
+      <Link href="/pricing">
+        <div
+          className="p-2 rounded-md border border-[#FF6B1A]/30 bg-[#FF6B1A]/10 text-[#FF6B1A] flex items-center justify-center cursor-pointer"
+          title="Shortlist limit reached — upgrade to Pro"
+        >
+          <BookmarkPlus className="w-4 h-4" />
+        </div>
+      </Link>
+    );
+  }
+
   const handleSave = async () => {
     setSaving(true);
     setErrorMsg("");
@@ -34,13 +49,13 @@ export default function ShortlistButton({
       const result = await addToShortlist(playerId);
       if (result.success) {
         setSaved(true);
-      } else if (result.error?.includes("already in your shortlist")) {
-        setSaved(true);
+      } else if (result.upgradeRequired) {
+        setErrorMsg("Limit reached");
       } else {
-        setErrorMsg(result.error || "Failed to save");
+        setErrorMsg(result.error || "Failed");
       }
     } catch {
-      setErrorMsg("Network error");
+      setErrorMsg("Error");
     }
     setSaving(false);
   };

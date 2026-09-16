@@ -7,6 +7,7 @@ import TrialForm from "./TrialForm";
 import BackButton from "@/components/ui/BackButton";
 import Link from "next/link";
 import { requireActiveAccount } from "@/lib/checkAccountStatus";
+import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
 
 export default async function ScoutTrialsPage() {
   const { session, userId } = await requireActiveAccount();
@@ -20,6 +21,20 @@ export default async function ScoutTrialsPage() {
     },
     orderBy: { createdAt: 'desc' }
   });
+    const sub = await getUserSubscription(userId);
+
+  const thisMonthStart = new Date();
+  thisMonthStart.setDate(1);
+  thisMonthStart.setHours(0, 0, 0, 0);
+
+  const monthlyTrialCount = sub.isFree ? await prisma.trialAnnouncement.count({
+    where: {
+      userId,
+      createdAt: { gte: thisMonthStart }
+    }
+  }) : 0;
+
+  const isAtTrialPostLimit = sub.isFree && monthlyTrialCount >= FREE_LIMITS.scout.maxTrialPostsPerMonth;
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
@@ -31,7 +46,7 @@ export default async function ScoutTrialsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1">
-          <TrialForm />
+                    <TrialForm isAtLimit={isAtTrialPostLimit} limitMessage={`Free plan: ${monthlyTrialCount}/${FREE_LIMITS.scout.maxTrialPostsPerMonth} trial posts used this month`} />
         </div>
 
         <div className="lg:col-span-2 flex flex-col gap-4">

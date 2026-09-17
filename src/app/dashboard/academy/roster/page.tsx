@@ -1,14 +1,12 @@
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { redirect } from "next/navigation";
 import BackButton from "@/components/ui/BackButton";
 import RosterTabs from "./RosterTabs";
+import { requireAcademySubscription } from "@/lib/checkAccountStatus";
 
 export default async function AcademyRosterPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/auth/signin");
+  const { userId } = await requireAcademySubscription();
 
-  const academyId = session.user.id;
+  const academyId = userId;
 
   // === PLAYERS ===
   // Verified players: self-enrolled AND academyVerified = true

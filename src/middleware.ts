@@ -6,6 +6,18 @@ export default auth((req) => {
   const isLoggedIn = !!req.auth;
   const role = (req.auth?.user as any)?.role?.toLowerCase();
 
+  // Academy subscribe page
+  // This page requires the user to be logged in.
+  if (pathname.startsWith("/auth/academy-subscribe")) {
+    if (!isLoggedIn) {
+      return NextResponse.redirect(
+        new URL("/auth/signin", req.nextUrl)
+      );
+    }
+
+    return NextResponse.next();
+  }
+
   const isPublicPath =
     pathname === "/" ||
     pathname.startsWith("/auth/") ||
@@ -37,26 +49,39 @@ export default auth((req) => {
   if (pathname.startsWith("/dashboard")) {
     if (!isLoggedIn) {
       return NextResponse.redirect(
-        new URL(`/auth/signin?callbackUrl=${encodeURIComponent(pathname)}`, req.nextUrl)
+        new URL(
+          `/auth/signin?callbackUrl=${encodeURIComponent(pathname)}`,
+          req.nextUrl
+        )
       );
     }
+
     if (!role) {
-      return NextResponse.redirect(new URL("/auth/setup", req.nextUrl));
+      return NextResponse.redirect(
+        new URL("/auth/setup", req.nextUrl)
+      );
     }
+
     return NextResponse.next();
   }
 
   if (pathname.startsWith("/admin")) {
     if (!isLoggedIn) {
-      return NextResponse.redirect(new URL("/auth/signin", req.nextUrl));
+      return NextResponse.redirect(
+        new URL("/auth/signin", req.nextUrl)
+      );
     }
+
     return NextResponse.next();
   }
 
   if (pathname.startsWith("/settings")) {
     if (!isLoggedIn) {
-      return NextResponse.redirect(new URL("/auth/signin", req.nextUrl));
+      return NextResponse.redirect(
+        new URL("/auth/signin", req.nextUrl)
+      );
     }
+
     return NextResponse.next();
   }
 

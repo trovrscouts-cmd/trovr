@@ -19,9 +19,13 @@ export async function registerUser(data: any) {
 
     const upperRole = role.toUpperCase();
 
-    // Scouts and coaches require admin approval
-    const requiresApproval = upperRole === "SCOUT" || upperRole === "COACH";
-    const accountStatus = requiresApproval ? "PENDING_DETAILS" : "ACTIVE";
+        const requiresApproval = upperRole === "SCOUT" || upperRole === "COACH";
+    const requiresPayment = upperRole === "ACADEMY";
+    const accountStatus = requiresApproval
+      ? "PENDING_DETAILS"
+      : requiresPayment
+      ? "PENDING_PAYMENT"
+      : "ACTIVE";
 
     const user = await prisma.user.create({
       data: {
@@ -48,9 +52,10 @@ export async function registerUser(data: any) {
       });
     }
 
-    return {
+        return {
       success: true,
       requiresApproval,
+      requiresPayment,
       user: { id: user.id, email: user.email, role: user.role }
     };
   } catch (error: any) {

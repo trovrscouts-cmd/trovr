@@ -31,9 +31,16 @@ export async function setRole(role: string) {
     }
 
     // Scouts and coaches need to provide professional details before admin review
+        // Scouts and coaches need professional details + admin approval
     const requiresProfessionalDetails = upperRole === "SCOUT" || upperRole === "COACH";
-    const accountStatus = requiresProfessionalDetails ? "PENDING_DETAILS" : "ACTIVE";
+    // Academies must subscribe before accessing dashboard
+    const requiresPayment = upperRole === "ACADEMY";
 
+    const accountStatus = requiresProfessionalDetails
+      ? "PENDING_DETAILS"
+      : requiresPayment
+      ? "PENDING_PAYMENT"
+      : "ACTIVE";
     await prisma.user.update({
       where: { id: user.id },
       data: { role: upperRole, accountStatus },
@@ -53,10 +60,11 @@ export async function setRole(role: string) {
       }
     }
 
-    return {
+        return {
       success: true,
       role: upperRole,
       requiresProfessionalDetails,
+      requiresPayment,
     };
   } catch (error: any) {
     console.error("Set role error:", error);

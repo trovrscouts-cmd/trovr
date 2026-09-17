@@ -64,6 +64,9 @@ export async function POST(req: Request) {
             subscriptionExpiresAt: expiresAt,
             subscriptionPeriod: billingPeriod || "monthly",
             razorpaySubscriptionId: subscriptionEntity?.id,
+
+            // Activate academy accounts that were pending payment
+            accountStatus: "ACTIVE",
           }
         });
 
@@ -125,7 +128,39 @@ export async function POST(req: Request) {
         break;
       }
 
-      case "subscription.expired":
+      case "subscription.expired": {
+        // Get user role to check if academy
+        const expiredUser = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { role: true }
+        });
+
+        await prisma.user.update({
+          where: { id: userId },
+          data: {
+            subscriptionTier: "FREE",
+            subscriptionStatus: "EXPIRED",
+
+            // Academy goes back to pending payment state
+            accountStatus:
+              expiredUser?.role === "ACADEMY"
+                ? "PENDING_PAYMENT"
+                : "ACTIVE",
+          }
+        });
+
+        await prisma.notification.create({
+          data: {
+            userId,
+            type: "SUBSCRIPTION",
+            title: "Pro subscription expired",
+            content: "Your Pro subscription has expired. Upgrade again to re-access Pro features.",
+            link: `/pricing`,
+          }
+        });
+        break;
+      }
+
       case "subscription.completed": {
         // Downgrade to free
         await prisma.user.update({

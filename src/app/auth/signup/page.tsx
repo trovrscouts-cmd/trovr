@@ -84,8 +84,10 @@ function SignupForm() {
     await new Promise(r => setTimeout(r, 500));
 
     // Scouts and coaches go to professional details first
-    if (result.requiresApproval) {
+        if (result.requiresApproval) {
       window.location.href = "/auth/professional-details";
+    } else if (result.requiresPayment) {
+      window.location.href = "/auth/academy-subscribe";
     } else {
       window.location.href = `/dashboard/${role.toLowerCase()}`;
     }

@@ -19,6 +19,16 @@ export default async function AcademyDashboard() {
 
   const academyId = session.user.id;
 
+  // Check payment status — academies must be subscribed
+  const academyUser = await prisma.user.findUnique({
+    where: { id: academyId },
+    select: { accountStatus: true }
+  });
+
+  if (academyUser?.accountStatus === "PENDING_PAYMENT") {
+    redirect("/auth/academy-subscribe");
+  }
+
   // Fetch academy profile
   const academy = await prisma.user.findUnique({
     where: { id: academyId },

@@ -2,12 +2,10 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import InboxClient from "@/components/dashboard/InboxClient";
+import { requireAcademySubscription } from "@/lib/checkAccountStatus";
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<{ startWith?: string }> }) {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/auth/signin");
-
-  const userId = session.user.id;
+  const { session, userId } = await requireAcademySubscription();
   const resolvedSearchParams = await searchParams;
   const startWith = resolvedSearchParams?.startWith;
 

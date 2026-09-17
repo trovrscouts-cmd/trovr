@@ -68,9 +68,12 @@ export default function SetupPage() {
     try {
       const res = await setRole(selectedRole);
       if (res.success) {
-        if (res.requiresProfessionalDetails) {
+                if (res.requiresProfessionalDetails) {
           await new Promise(r => setTimeout(r, 500));
           window.location.href = "/auth/professional-details";
+        } else if (res.requiresPayment) {
+          await new Promise(r => setTimeout(r, 500));
+          window.location.href = "/auth/academy-subscribe";
         } else {
           window.location.href = `/dashboard/${selectedRole.toLowerCase()}`;
         }

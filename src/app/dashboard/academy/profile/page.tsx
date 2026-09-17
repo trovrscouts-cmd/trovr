@@ -3,14 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import AcademyProfileForm from "./AcademyProfileForm";
 import BackButton from "@/components/ui/BackButton";
+import { requireAcademySubscription } from "@/lib/checkAccountStatus";
 
 export default async function AcademyProfilePage() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/auth/signin");
-  }
+  const { session, userId } = await requireAcademySubscription();
 
-  const academyId = session.user.id;
+  const academyId = userId;
 
   const user = await prisma.user.findUnique({
     where: { id: academyId },

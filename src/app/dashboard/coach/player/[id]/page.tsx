@@ -4,6 +4,9 @@ import { redirect, notFound } from "next/navigation";
 import BackButton from "@/components/ui/BackButton";
 import CoachAnalysisClient from "./CoachAnalysisClient";
 import MatchStatsTable from "@/components/player/MatchStatsTable";
+import { getUserSubscription } from "@/lib/subscription";
+import Link from "next/link";
+import { Zap } from "lucide-react";
 
 export default async function CoachPlayerDetailPage({ params }: { params: { id: string } }) {
   const session = await auth();
@@ -30,6 +33,8 @@ export default async function CoachPlayerDetailPage({ params }: { params: { id: 
 
   if (!player) notFound();
 
+  const sub = await getUserSubscription(session.user.id);
+
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
       <BackButton />
@@ -46,14 +51,31 @@ export default async function CoachPlayerDetailPage({ params }: { params: { id: 
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-[#152018] border border-[#1E3320] rounded-2xl p-6">
-            <h2 className="text-xl font-bold text-white mb-4">Recent Match Performance</h2>
-            {player.stats.length === 0 ? (
-              <p className="text-muted-foreground">No matches logged yet.</p>
-            ) : (
-              <MatchStatsTable stats={player.stats} />
-            )}
-          </div>
+          {!sub.isPro ? (
+            <div className="bg-[#FF6B1A]/10 border border-[#FF6B1A]/30 rounded-2xl p-8 text-center">
+              <Zap className="w-8 h-8 text-[#FF6B1A] mx-auto mb-3" />
+              <p className="text-white font-bold mb-2">Pro Coach Feature</p>
+              <p className="text-[#8B949E] text-sm mb-4">
+                Viewing student match statistics is a Pro Coach feature.
+                Upgrade to see full stats, career history, and generate AI analysis.
+              </p>
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#FF6B1A] text-white font-bold rounded-xl hover:bg-[#FF6B1A]/90"
+              >
+                <Zap className="w-4 h-4" /> Upgrade to Pro Coach
+              </Link>
+            </div>
+          ) : (
+            <div className="bg-[#152018] border border-[#1E3320] rounded-2xl p-6">
+              <h2 className="text-xl font-bold text-white mb-4">Recent Match Performance</h2>
+              {player.stats.length === 0 ? (
+                <p className="text-muted-foreground">No matches logged yet.</p>
+              ) : (
+                <MatchStatsTable stats={player.stats} />
+              )}
+            </div>
+          )}
         </div>
 
         <div className="space-y-6">

@@ -3,9 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import InboxClient from "@/components/dashboard/InboxClient";
 import { requireActiveAccount } from "@/lib/checkAccountStatus";
+import { getUserSubscription } from "@/lib/subscription";
 
 export default async function CoachInboxPage({ searchParams }: { searchParams: Promise<{ startWith?: string }> }) {
   const { session, userId } = await requireActiveAccount();
+  const sub = await getUserSubscription(userId);
   
   const resolvedSearchParams = await searchParams;
   const startWith = resolvedSearchParams?.startWith;
@@ -54,8 +56,9 @@ export default async function CoachInboxPage({ searchParams }: { searchParams: P
       conversations={conversations}
       currentUserId={userId}
       currentUserName={session.user?.name || ""}
-currentUserImage={session.user?.image || undefined}
+      currentUserImage={session.user?.image || undefined}
       initialConversationId={initialConversationId}
+      canInitiate={sub.isPro}
     />
   );
 }

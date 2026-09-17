@@ -8,7 +8,10 @@ import AcademyInviteButton from "./AcademyInviteButton";
 import ProBanner from "@/components/dashboard/ProBanner";
 import FreeBanner from "@/components/dashboard/FreeBanner";
 import Image from "next/image";
+import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
+
 
 export default async function CoachDashboard() {
   const session = await auth();
@@ -16,7 +19,7 @@ export default async function CoachDashboard() {
 
   // Check account status directly from DB — not from token
   const currentUser = await prisma.user.findUnique({
-  where: { id: session.user!.id as string },
+    where: { id: session.user!.id as string },
     select: { accountStatus: true, role: true }
   });
 
@@ -37,7 +40,7 @@ export default async function CoachDashboard() {
 
   if (!coach?.coachProfile) redirect("/dashboard/coach/profile");
 
-    const [studentRelations, pendingRequests, pendingAcademyInvitesRaw] = await Promise.all([
+  const [studentRelations, pendingRequests, pendingAcademyInvitesRaw] = await Promise.all([
     prisma.coachStudent.findMany({
       where: { coachId: coach.coachProfile.id, status: "ACCEPTED" },
       include: {
@@ -64,6 +67,9 @@ export default async function CoachDashboard() {
     })
   ]);
 
+  const sub = await getUserSubscription(session.user.id);
+  const isAtStudentLimit = sub.isFree && studentRelations.length >= FREE_LIMITS.coach.maxStudents;
+
   // Manually fetch academy details since there's no strict Prisma relation
   const pendingAcademyInvites = await Promise.all(
     pendingAcademyInvitesRaw.map(async (invite: any) => {
@@ -78,7 +84,7 @@ export default async function CoachDashboard() {
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
       <ProBanner />
-      <FreeBanner feature="Upgrade to add unlimited students, message them directly, and view their detailed stats" />
+      <FreeBanner feature="Upgrade to Pro to accept unlimited students, view their full stats, and unlock AI performance analysis." />
       <div>
         <h1 className="text-3xl font-heading font-bold text-white">Coach Dashboard</h1>
         <p className="text-muted-foreground mt-1">Track your players and their coaching requests.</p>
@@ -103,7 +109,7 @@ export default async function CoachDashboard() {
               <div key={req.id} className="flex items-center justify-between bg-[#0D1F0F] rounded-lg p-3">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-[#1A5C38] overflow-hidden flex items-center justify-center text-white font-bold text-sm">
-                                        {req.player.image ? <Image src={req.player.image} width={36} height={36} className="w-full h-full object-cover" alt="" /> : req.player.name?.charAt(0)}
+                    {req.player.image ? <Image src={req.player.image} width={36} height={36} className="w-full h-full object-cover" alt="" /> : req.player.name?.charAt(0)}
                   </div>
                   <p className="text-white text-sm font-medium">{req.player.name}</p>
                 </div>
@@ -122,7 +128,7 @@ export default async function CoachDashboard() {
               <div key={req.id} className="flex items-center justify-between bg-[#0D1F0F] rounded-lg p-3 border border-blue-500/10">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-blue-900 overflow-hidden flex items-center justify-center text-white font-bold text-sm">
-                                        {req.academy.image ? <Image src={req.academy.image} width={36} height={36} className="w-full h-full object-cover" alt="" /> : req.academy.name?.charAt(0)}
+                    {req.academy.image ? <Image src={req.academy.image} width={36} height={36} className="w-full h-full object-cover" alt="" /> : req.academy.name?.charAt(0)}
                   </div>
                   <div>
                     <p className="text-white text-sm font-medium">{req.academy.name}</p>
@@ -142,6 +148,31 @@ export default async function CoachDashboard() {
       {/* Students — names only, NO stats visible */}
       <div>
         <h2 className="text-xl font-bold text-white mb-4">My Students ({studentRelations.length})</h2>
+        {sub.isFree && (
+          <div className={`rounded-xl p-3 flex items-center justify-between border mb-4 ${
+            isAtStudentLimit
+              ? "bg-red-500/10 border-red-500/30"
+              : "bg-[#152018] border-[#1E3320]"
+          }`}>
+            <div>
+              <p className={`text-sm font-bold ${isAtStudentLimit ? "text-red-400" : "text-white"}`}>
+                {isAtStudentLimit
+                  ? `Student limit reached (${FREE_LIMITS.coach.maxStudents}/${FREE_LIMITS.coach.maxStudents})`
+                  : `${studentRelations.length} / ${FREE_LIMITS.coach.maxStudents} students on free plan`}
+              </p>
+              <p className="text-xs text-[#8B949E] mt-0.5">
+                {isAtStudentLimit
+                  ? "Upgrade to Pro for unlimited students"
+                  : `${FREE_LIMITS.coach.maxStudents - studentRelations.length} slots remaining`}
+              </p>
+            </div>
+            {isAtStudentLimit && (
+              <Link href="/pricing" className="px-3 py-1.5 bg-[#FF6B1A] text-white text-xs font-bold rounded-lg whitespace-nowrap">
+                Upgrade →
+              </Link>
+            )}
+          </div>
+        )}
         {studentRelations.length === 0 ? (
           <div className="bg-[#152018] border border-dashed border-[#1E3320] rounded-2xl p-12 text-center">
             <p className="text-4xl mb-3">🏏</p>
@@ -156,7 +187,7 @@ export default async function CoachDashboard() {
               return (
                 <div key={rel.id} className="bg-[#152018] border border-[#1E3320] rounded-2xl p-4 flex items-center gap-3 hover:border-[#FF6B1A]/50 transition-colors">
                   <div className="w-12 h-12 rounded-full bg-[#1A5C38] overflow-hidden flex items-center justify-center text-white font-bold flex-shrink-0">
-                                        {player.image ? <Image src={player.image} width={48} height={48} className="w-full h-full object-cover" alt="" /> : player.name?.charAt(0)}
+                    {player.image ? <Image src={player.image} width={48} height={48} className="w-full h-full object-cover" alt="" /> : player.name?.charAt(0)}
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-white truncate">{player.name}</p>

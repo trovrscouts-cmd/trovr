@@ -109,6 +109,10 @@ export async function addPlayerStat(data: any) {
       }
     });
 
+      // Update Trovr IQ score after every new stat
+      const { updatePlayerIQScore } = await import("@/lib/iqScore");
+      await updatePlayerIQScore(effectiveUserId);
+
     revalidatePath("/dashboard/player");
     revalidatePath("/dashboard/player/stats");
     return { success: true, stat };

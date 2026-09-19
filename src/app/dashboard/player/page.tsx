@@ -1,4 +1,4 @@
-import { Eye, Bookmark, Activity, Sparkles, TrendingUp, Calendar, Trophy, Video } from "lucide-react";
+import { Eye, Bookmark, Activity, Sparkles, TrendingUp, Calendar, Trophy, Video, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,9 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import ProBanner from "@/components/dashboard/ProBanner";
 import FreeBanner from "@/components/dashboard/FreeBanner";
+import { calculatePlayerIQ } from "@/lib/iqScore";
+import IQScore from "@/components/ui/IQScore";
+import { getUserSubscription } from "@/lib/subscription";
 export const revalidate = 60;
 
 export default async function PlayerDashboard() {
@@ -20,7 +23,7 @@ export default async function PlayerDashboard() {
   }
 
   // Fetch actual stats from DB and shortlist count in parallel
-  const [userWithRelations, shortlistCount] = await Promise.all([
+  const [userWithRelations, shortlistCount, iqData, sub] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       include: {
@@ -33,7 +36,9 @@ export default async function PlayerDashboard() {
     }),
     prisma.scoutShortlist.count({
       where: { playerId: session.user.id }
-    })
+    }),
+    calculatePlayerIQ(session.user.id),
+    getUserSubscription(session.user.id),
   ]);
 
   if (!userWithRelations) return null;
@@ -87,9 +92,7 @@ export default async function PlayerDashboard() {
 
   if (maxWickets === -1) bestFigStr = "-";
 
-
   return (
-    
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
       <ProBanner />
       <FreeBanner feature="Upgrade to Pro to unlock unlimited stats, clips, trials, AI reports, and see who views your profile." />
@@ -147,6 +150,22 @@ export default async function PlayerDashboard() {
             </CardContent>
           </Card>
         </Link>
+
+        <div className="bg-[#152018] border border-[#1E3320] rounded-xl p-4">
+          <p className="text-xs text-[#8B949E] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+            <Zap className="w-3 h-3 text-[#FF6B1A]" /> Trovr IQ Score
+          </p>
+          <IQScore
+            score={userWithRelations.trovIqScore ?? iqData.total}
+            size="lg"
+            showBreakdown={true}
+            breakdown={iqData}
+            isPro={sub.isPro}
+          />
+          {stats.length < 3 && (
+            <p className="text-[#8B949E] text-xs mt-3">Log at least 3 matches to start building your IQ score.</p>
+          )}
+        </div>
       </div>
 
       {/* Profile Strength Checklist (if < 100) */}

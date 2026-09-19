@@ -48,7 +48,7 @@ model User {
   image         String?
   password      String?
   phone         String?   @unique
-    role           String?
+  role           String?
   gender         String?
   accountStatus  String    @default("ACTIVE")
   organization   String?
@@ -64,6 +64,8 @@ model User {
   subscriptionPeriod     String?
   razorpaySubscriptionId String?
   razorpayCustomerId     String?
+  trovIqScore            Float?
+  trovIqLastUpdated      DateTime?
 
   accounts Account[]
   sessions Session[]
@@ -106,6 +108,7 @@ model User {
 
   reportsMade     Report[] @relation("ReportsMade")
   reportsReceived Report[] @relation("ReportsReceived")
+  leaderboardEntry LeaderboardEntry?
 }
 
 model Profile {
@@ -512,4 +515,16 @@ model Report {
   status      String   @default("PENDING") // PENDING, REVIEWED, ACTION_TAKEN, DISMISSED
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model LeaderboardEntry {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  playerRole String?
+  state      String?
+  iqScore    Float    @default(0)
+  rank       Int?
+  weekOf     DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }

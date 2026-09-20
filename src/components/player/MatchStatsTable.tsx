@@ -2,6 +2,7 @@
 import { useState } from "react";
 import MatchDetailModal from "@/components/stats/MatchDetailModal";
 import { getMatchLevelLabel, getMatchLevelColor } from "@/lib/matchLevels";
+import VerifiedMatchBadge from "@/components/ui/VerifiedMatchBadge";
 
 export default function MatchStatsTable({ stats }: { stats: any[] }) {
   const [selectedStat, setSelectedStat] = useState<any | null>(null);
@@ -41,12 +42,8 @@ export default function MatchStatsTable({ stats }: { stats: any[] }) {
                 <td className="px-4 py-3 text-[#8B949E] capitalize text-xs">{stat.rolePlayed.replace(/_/g, " ").toLowerCase()}</td>
                 <td className="px-4 py-3 font-bold text-white">{stat.runsScored ?? "-"}</td>
                 <td className="px-4 py-3 font-bold text-white">{stat.wickets ?? "-"}</td>
-                <td className="px-4 py-3">
-                  {stat.scorecardVerified ? (
-                    <span className="text-[#22C55E] text-xs font-bold">✓ AI Verified</span>
-                  ) : (
-                    <span className="text-[#8B949E] text-xs">Unverified</span>
-                  )}
+                                <td className="px-4 py-3">
+                  <VerifiedMatchBadge verified={stat.scorecardVerified} size="xs" />
                 </td>
                 <td className="px-4 py-3 text-[#FF6B1A] text-xs font-medium">View →</td>
               </tr>

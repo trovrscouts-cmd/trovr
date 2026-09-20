@@ -6,6 +6,7 @@ import MatchDetailModal from "@/components/stats/MatchDetailModal";
 import { Plus, ChevronRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getMatchLevelLabel, getMatchLevelColor } from "@/lib/matchLevels";
+import VerifiedMatchBadge from "@/components/ui/VerifiedMatchBadge";
 
 export default function StatsViewClient({ stats, playerName, targetUserId }: { stats: any[], playerName: string, targetUserId?: string }) {
   const [showForm, setShowForm] = useState(false);
@@ -100,12 +101,8 @@ export default function StatsViewClient({ stats, playerName, targetUserId }: { s
                     <span className={`px-2 py-0.5 rounded-full font-medium ${getMatchLevelColor(stat.matchLevel || "CLUB")}`}>
                       {getMatchLevelLabel(stat.matchLevel || "CLUB")}
                     </span>
-                    {stat.scorecardVerified && (
-                      <>
-                        <span>·</span>
-                        <span className="text-[#22C55E] flex items-center gap-1"><Zap className="w-3 h-3" /> Verified</span>
-                      </>
-                    )}
+                                        <span>·</span>
+                    <VerifiedMatchBadge verified={stat.scorecardVerified} size="xs" />
                   </div>
                 </div>
                 <ChevronRight className="w-5 h-5 text-[#8B949E]" />

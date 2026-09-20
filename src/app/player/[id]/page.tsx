@@ -24,6 +24,7 @@ import { getUserSubscription, FREE_LIMITS } from "@/lib/subscription";
 import Link from "next/link";
 import IQScore from "@/components/ui/IQScore";
 import { calculatePlayerIQ } from "@/lib/iqScore";
+import VerifiedMatchBadge from "@/components/ui/VerifiedMatchBadge";
 
 export default async function PublicPlayerProfile({
   params
@@ -435,6 +436,7 @@ export default async function PublicPlayerProfile({
                           <h3 className="font-semibold text-white mb-1">
                             {clip.title}
                           </h3>
+
                           <p className="text-sm text-muted-foreground line-clamp-2">
                             {clip.description}
                           </p>
@@ -482,11 +484,21 @@ export default async function PublicPlayerProfile({
               </div>
 
               {stats.length > 0 ? (
-                <Card>
-                  <CardContent className="p-0">
-                    <MatchStatsTable stats={stats} />
-                  </CardContent>
-                </Card>
+                <>
+                  <div className="flex items-center gap-2 mb-4 text-sm">
+                    <VerifiedMatchBadge verified={true} size="sm" />
+                    <span className="text-[#8B949E]">
+                      {stats.filter((s: any) => s.scorecardVerified).length} of{" "}
+                      {stats.length} matches AI-verified
+                    </span>
+                  </div>
+
+                  <Card>
+                    <CardContent className="p-0">
+                      <MatchStatsTable stats={stats} />
+                    </CardContent>
+                  </Card>
+                </>
               ) : (
                 <Card className="border-dashed bg-muted/20">
                   <CardContent className="p-8 text-center text-muted-foreground">

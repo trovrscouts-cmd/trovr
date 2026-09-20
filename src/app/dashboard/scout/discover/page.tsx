@@ -4,7 +4,15 @@ import { redirect } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, MapPin, Activity, Star, Eye, Mail } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  Activity,
+  Star,
+  Eye,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
 import ShortlistButton from "./ShortlistButton";
 import BackButton from "@/components/ui/BackButton";
@@ -17,18 +25,38 @@ import IQScore from "@/components/ui/IQScore";
 export default async function ScoutDiscoverPage({
   searchParams,
 }: {
-  searchParams: { role?: string; state?: string; search?: string };
+  searchParams: {
+    role?: string;
+    state?: string;
+    search?: string;
+    verifiedOnly?: string;
+  };
 }) {
   const { session, userId } = await requireActiveAccount();
-  const { role, state, search } = await searchParams;
+  const { role, state, search, verifiedOnly: verifiedOnlyParam } =
+    await searchParams;
+
+  const sub = await getUserSubscription(userId);
+  const verifiedOnly = sub.isPro && verifiedOnlyParam === "true";
 
   // Build the Prisma query
-  const whereClause: any = { role: "PLAYER" };
-  
+  const whereClause: any = {
+    role: "PLAYER",
+    ...(verifiedOnly
+      ? {
+          stats: {
+            some: {
+              scorecardVerified: true,
+            },
+          },
+        }
+      : {}),
+  };
+
   if (search) {
     whereClause.name = { contains: search };
   }
-  
+
   if (role || state) {
     whereClause.profile = {};
     if (role) whereClause.profile.playerRole = role;
@@ -44,17 +72,20 @@ export default async function ScoutDiscoverPage({
       },
       take: 50,
     }),
+
     prisma.scoutShortlist.findMany({
       where: { scoutId: userId },
       select: { playerId: true, status: true },
     }),
   ]);
 
-  const shortlistMap = new Map(shortlistedPlayerIds.map(s => [s.playerId, s.status]));
+  const shortlistMap = new Map(
+    shortlistedPlayerIds.map((s) => [s.playerId, s.status])
+  );
 
-  const sub = await getUserSubscription(userId);
   const shortlistCount = shortlistedPlayerIds.length;
-  const isAtShortlistLimit = sub.isFree && shortlistCount >= FREE_LIMITS.scout.maxShortlist;
+  const isAtShortlistLimit =
+    sub.isFree && shortlistCount >= FREE_LIMITS.scout.maxShortlist;
 
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
@@ -87,10 +118,13 @@ export default async function ScoutDiscoverPage({
                 ? "Shortlist full — upgrade to add more players"
                 : `${shortlistCount} / ${FREE_LIMITS.scout.maxShortlist} shortlist slots used`}
             </p>
+
             <p className="text-xs text-[#8B949E] mt-0.5">
               {isAtShortlistLimit
                 ? "Pro gives you unlimited shortlist slots"
-                : `${FREE_LIMITS.scout.maxShortlist - shortlistCount} slots remaining on free plan`}
+                : `${
+                    FREE_LIMITS.scout.maxShortlist - shortlistCount
+                  } slots remaining on free plan`}
             </p>
           </div>
 
@@ -115,6 +149,7 @@ export default async function ScoutDiscoverPage({
           >
             <div className="flex-1 relative">
               <Search className="w-4 h-4 absolute left-3 top-3 text-muted-foreground" />
+
               <Input
                 name="search"
                 placeholder="Search by player name..."
@@ -156,24 +191,65 @@ export default async function ScoutDiscoverPage({
                 </Button>
               </Link>
             )}
+
+            {sub.isPro ? (
+              <label className="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg border border-[#1E3320] hover:border-[#22C55E]/50 transition-colors">
+                <input
+                  type="checkbox"
+                  name="verifiedOnly"
+                  value="true"
+                  defaultChecked={verifiedOnly}
+                  onChange={(e) => {
+                    const url = new URL(window.location.href);
+
+                    if (e.target.checked) {
+                      url.searchParams.set("verifiedOnly", "true");
+                    } else {
+                      url.searchParams.delete("verifiedOnly");
+                    }
+
+                    window.location.href = url.toString();
+                  }}
+                  className="w-4 h-4 accent-[#22C55E]"
+                />
+
+                <span className="text-white text-sm flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
+                  Verified stats only
+                </span>
+              </label>
+            ) : (
+              <div
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#1E3320] opacity-50 cursor-not-allowed"
+                title="Pro Scout feature"
+              >
+                <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
+                <span className="text-[#8B949E] text-sm">
+                  Verified only (Pro)
+                </span>
+              </div>
+            )}
           </form>
         </CardContent>
       </Card>
 
       {/* Player Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {players.map(player => {
+        {players.map((player) => {
           const profile = player.profile;
           const stats = player.stats || [];
           const matchCount = stats.length;
+
           const totalRuns = stats.reduce(
             (sum, s) => sum + (s.runsScored || 0),
             0
           );
+
           const totalWickets = stats.reduce(
             (sum, s) => sum + (s.wickets || 0),
             0
           );
+
           const shortlistStatus = shortlistMap.get(player.id);
           const isShortlisted = !!shortlistStatus;
 
@@ -269,7 +345,10 @@ export default async function ScoutDiscoverPage({
 
                 {player.trovIqScore && (
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-[#8B949E]">Trovr IQ</span>
+                    <span className="text-xs text-[#8B949E]">
+                      Trovr IQ
+                    </span>
+
                     <IQScore
                       score={player.trovIqScore}
                       size="xs"
@@ -315,10 +394,14 @@ export default async function ScoutDiscoverPage({
         {players.length === 0 && (
           <div className="col-span-full py-12 text-center text-muted-foreground flex flex-col items-center justify-center">
             <Search className="w-12 h-12 mb-4 opacity-20" />
+
             <p className="text-lg">
               No players found matching your criteria.
             </p>
-            <p className="text-sm mt-1">Try adjusting your filters.</p>
+
+            <p className="text-sm mt-1">
+              Try adjusting your filters.
+            </p>
           </div>
         )}
       </div>

@@ -11,7 +11,8 @@ import {
   Activity,
   CheckCircle,
   Share2,
-  Mail
+  Mail,
+  Award
 } from "lucide-react";
 import { auth } from "@/auth";
 import MessageButton from "@/components/player/MessageButton";
@@ -47,7 +48,24 @@ export default async function PublicPlayerProfile({
       profile: true,
       stats: { orderBy: { date: "desc" }, take: 10 },
       clips: { orderBy: { createdAt: "desc" }, take: 4 },
-      achievements: { orderBy: { createdAt: "desc" } }
+      achievements: { orderBy: { createdAt: "desc" } },
+      endorsementsReceived: {
+        where: { isPublic: true },
+        include: {
+          coach: {
+            select: {
+              name: true,
+              image: true,
+              coachProfile: {
+                select: {
+                  specialization: true,
+                  isVerified: true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   });
 
@@ -84,7 +102,13 @@ export default async function PublicPlayerProfile({
     });
   }
 
-  const { profile, stats, clips, achievements } = player;
+  const {
+    profile,
+    stats,
+    clips,
+    achievements,
+    endorsementsReceived
+  } = player;
 
   // Aggregate Stats
   const totalMatches = stats.length;
@@ -92,6 +116,7 @@ export default async function PublicPlayerProfile({
     (sum, s) => sum + (s.runsScored || 0),
     0
   );
+
   const totalWickets = stats.reduce(
     (sum, s) => sum + (s.wickets || 0),
     0
@@ -248,6 +273,7 @@ export default async function PublicPlayerProfile({
                     <p className="text-xs text-muted-foreground">
                       Batting Style
                     </p>
+
                     <p className="font-semibold text-white capitalize">
                       {profile?.battingStyle
                         ?.replace("_", " ")
@@ -259,6 +285,7 @@ export default async function PublicPlayerProfile({
                     <p className="text-xs text-muted-foreground">
                       Bowling Style
                     </p>
+
                     <p className="font-semibold text-white capitalize">
                       {profile?.bowlingStyle
                         ?.replace("_", " ")
@@ -271,6 +298,7 @@ export default async function PublicPlayerProfile({
                       <p className="text-xs text-muted-foreground">
                         Avg Speed
                       </p>
+
                       <p className="font-semibold text-white">
                         {profile.bowlingSpeedKmh} km/h
                       </p>
@@ -293,6 +321,56 @@ export default async function PublicPlayerProfile({
                 </div>
               </CardContent>
             </Card>
+
+            {/* Coach Endorsements */}
+            {endorsementsReceived?.length > 0 && (
+              <div className="bg-[#152018] border border-[#1E3320] rounded-2xl p-6">
+                <h3 className="text-white font-bold mb-4 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-[#FF6B1A]" /> Coach Endorsements
+                </h3>
+
+                <div className="space-y-3">
+                  {endorsementsReceived.map((e: any) => (
+                    <div
+                      key={e.id}
+                      className="bg-[#0D1F0F] rounded-xl p-4 border border-[#1E3320]"
+                    >
+                      <p className="text-[#C8D5C9] text-sm leading-relaxed italic">
+                        "{e.content}"
+                      </p>
+
+                      <div className="flex items-center gap-2 mt-3">
+                        <div className="w-7 h-7 rounded-full bg-[#1A5C38] overflow-hidden flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                          {e.coach.image ? (
+                            <img
+                              src={e.coach.image}
+                              className="w-full h-full object-cover"
+                              alt=""
+                            />
+                          ) : (
+                            e.coach.name?.charAt(0)
+                          )}
+                        </div>
+
+                        <div>
+                          <p className="text-white text-xs font-bold">
+                            {e.coach.name}
+                          </p>
+
+                          <p className="text-[#8B949E] text-[10px]">
+                            {e.coach.coachProfile?.specialization ||
+                              "Cricket Coach"}
+                            {e.coach.coachProfile?.isVerified
+                              ? " · ✓ Verified"
+                              : ""}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {academyUser && (
               <Card>
@@ -451,6 +529,7 @@ export default async function PublicPlayerProfile({
                         <p className="text-white font-bold text-sm">
                           {clips.length - 2} more clips available
                         </p>
+
                         <p className="text-[#8B949E] text-xs mt-0.5">
                           Upgrade to Pro to view all player clips
                         </p>

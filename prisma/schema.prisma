@@ -108,7 +108,9 @@ model User {
 
   reportsMade     Report[] @relation("ReportsMade")
   reportsReceived Report[] @relation("ReportsReceived")
-  leaderboardEntry LeaderboardEntry?
+  leaderboardEntry     LeaderboardEntry?
+  endorsementsGiven    CoachEndorsement[] @relation("EndorsementsGiven")
+  endorsementsReceived CoachEndorsement[] @relation("EndorsementsReceived")
 }
 
 model Profile {
@@ -421,13 +423,15 @@ model TrialAnnouncement {
 }
 
 model TrialApplication {
-  id       String @id @default(cuid())
-  trialId  String
-  trial    TrialAnnouncement @relation(fields: [trialId], references: [id], onDelete: Cascade)
-  playerId String
-  player   User   @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  status   String @default("PENDING")
-  appliedAt DateTime @default(now())
+  id           String @id @default(cuid())
+  trialId      String
+  trial        TrialAnnouncement @relation(fields: [trialId], references: [id], onDelete: Cascade)
+  playerId     String
+  player       User   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  status       String @default("PENDING")
+  matchScore   Float?
+  rankPosition Int?
+  appliedAt    DateTime @default(now())
 }
 
 model Subscription {
@@ -527,4 +531,17 @@ model LeaderboardEntry {
   rank       Int?
   weekOf     DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+model CoachEndorsement {
+  id        String   @id @default(cuid())
+  coachId   String
+  coach     User     @relation("EndorsementsGiven", fields: [coachId], references: [id], onDelete: Cascade)
+  playerId  String
+  player    User     @relation("EndorsementsReceived", fields: [playerId], references: [id], onDelete: Cascade)
+  content   String
+  isPublic  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([coachId, playerId])
 }

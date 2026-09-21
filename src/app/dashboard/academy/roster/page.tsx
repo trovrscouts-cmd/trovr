@@ -2,9 +2,13 @@ import { prisma } from "@/lib/prisma";
 import BackButton from "@/components/ui/BackButton";
 import RosterTabs from "./RosterTabs";
 import { requireAcademySubscription } from "@/lib/checkAccountStatus";
+import ExportButton from "./ExportButton";
+import { getUserSubscription } from "@/lib/subscription";
 
 export default async function AcademyRosterPage() {
   const { userId } = await requireAcademySubscription();
+
+  const sub = await getUserSubscription(userId);
 
   const academyId = userId;
 
@@ -43,9 +47,12 @@ export default async function AcademyRosterPage() {
   return (
     <div className="flex flex-col gap-8 max-w-6xl mx-auto">
       <BackButton />
-      <div>
-        <h1 className="text-3xl font-heading font-bold mb-2 text-white">Academy Roster</h1>
-        <p className="text-muted-foreground">Manage your players and coaching staff.</p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="text-3xl font-heading font-bold mb-2 text-white">Academy Roster</h1>
+          <p className="text-muted-foreground">Manage your players and coaching staff.</p>
+        </div>
+        <ExportButton isPro={sub.isPro} />
       </div>
 
       <RosterTabs

@@ -62,6 +62,24 @@ export default async function SettingsPage() {
         </Card>
       </Link>
 
+      {/* WhatsApp Bot — Players only */}
+      {user?.role === "PLAYER" && (
+        <Link href="/settings/whatsapp" className="block">
+          <Card className="hover:border-accent/50 transition-colors cursor-pointer bg-[#0D1F0F]">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div>
+                <p className="font-bold text-white flex items-center gap-2">
+                  WhatsApp Stats Bot
+                  <span className="text-xs px-2 py-0.5 bg-[#25D366]/20 text-[#25D366] rounded-full font-medium">Free</span>
+                </p>
+                <p className="text-muted-foreground text-sm">Log match stats by WhatsApp message</p>
+              </div>
+              <span className="text-accent text-sm">→</span>
+            </CardContent>
+          </Card>
+        </Link>
+      )}
+
       {/* Danger zone */}
       <Card className="border-destructive/30 bg-destructive/5">
         <CardHeader><CardTitle className="text-destructive">Danger Zone</CardTitle></CardHeader>

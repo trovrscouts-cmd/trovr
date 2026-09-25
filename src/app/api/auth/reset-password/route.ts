@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 
 export async function POST(req: Request) {
@@ -7,60 +7,36 @@ export async function POST(req: Request) {
     const { token, password } = await req.json();
 
     if (!token || !password) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+      return NextResponse.json({ error: "Token and password are required" }, { status: 400 });
     }
 
     if (password.length < 8) {
       return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
     }
 
-    // Find the token
-    const verificationToken = await prisma.verificationToken.findFirst({
-      where: { token },
+    const resetToken = await prisma.passwordResetToken.findUnique({
+      where: { token }
     });
 
-    if (!verificationToken) {
-      return NextResponse.json({ error: "Invalid token" }, { status: 400 });
+    if (!resetToken || resetToken.used || resetToken.expiresAt < new Date()) {
+      return NextResponse.json({ error: "This reset link is invalid or has expired. Please request a new one." }, { status: 400 });
     }
 
-    // Check expiration
-    if (new Date() > verificationToken.expires) {
-      // Delete expired token
-      await prisma.verificationToken.delete({
-        where: {
-          identifier_token: {
-            identifier: verificationToken.identifier,
-            token: verificationToken.token,
-          }
-        }
-      });
-      return NextResponse.json({ error: "Token has expired" }, { status: 400 });
-    }
+    const hashed = await bcrypt.hash(password, 10);
 
-    // Update user's password
-    const hashedPassword = await bcrypt.hash(password, 12);
-    
     await prisma.user.update({
-      where: { email: verificationToken.identifier },
-      data: { password: hashedPassword },
+      where: { email: resetToken.email },
+      data: { password: hashed }
     });
 
-    // Delete token after successful reset
-    await prisma.verificationToken.delete({
-      where: {
-        identifier_token: {
-          identifier: verificationToken.identifier,
-          token: verificationToken.token,
-        }
-      }
+    await prisma.passwordResetToken.update({
+      where: { token },
+      data: { used: true }
     });
 
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Reset password error:", error);
-    return NextResponse.json(
-      { error: "An unexpected error occurred" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to reset password" }, { status: 500 });
   }
 }

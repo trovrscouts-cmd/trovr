@@ -17,7 +17,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto flex flex-col gap-8 py-8 px-4">
-      <BackButton />
+      <BackButton href="/settings" />
       <h1 className="text-3xl font-heading font-bold text-white">Account Settings</h1>
       
       {/* Account info */}

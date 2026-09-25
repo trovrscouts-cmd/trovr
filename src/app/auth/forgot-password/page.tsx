@@ -1,16 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Loader2, ArrowLeft, Mail, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -18,87 +15,103 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setError("");
 
-    try {
-      const res = await fetch("/api/auth/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-      
-      const data = await res.json();
-      
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to send reset link");
-      }
-      
-      setSuccess(true);
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
-    } finally {
-      setLoading(false);
+    const res = await fetch("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      setSent(true);
+    } else {
+      setError(data.error || "Failed to send reset email. Please try again.");
     }
+
+    setLoading(false);
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md space-y-8 bg-card border border-border p-8 rounded-2xl shadow-xl">
-        <div className="text-center">
-          <Link href="/" className="inline-block font-heading text-3xl font-bold tracking-tight text-white mb-6">
-            Trovr<span className="text-accent">.</span>
+  if (sent) {
+    return (
+      <div className="min-h-screen bg-[#0D1F0F] flex items-center justify-center p-4">
+        <div className="w-full max-w-md text-center">
+          <div className="w-20 h-20 bg-[#22C55E]/20 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CheckCircle2 className="w-10 h-10 text-[#22C55E]" />
+          </div>
+          <h1 className="font-heading text-3xl font-bold text-white mb-3">Check your email</h1>
+          <p className="text-[#8B949E] mb-6 leading-relaxed">
+            We've sent a password reset link to <strong className="text-white">{email}</strong>.
+            The link expires in 1 hour.
+          </p>
+          <p className="text-[#8B949E] text-sm mb-6">
+            Didn't receive it? Check your spam folder or{" "}
+            <button
+              onClick={() => setSent(false)}
+              className="text-[#FF6B1A] hover:underline"
+            >
+              try again
+            </button>
+          </p>
+          <Link
+            href="/auth/signin"
+            className="inline-flex items-center gap-2 text-[#8B949E] hover:text-white transition-colors text-sm"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to sign in
           </Link>
-          <h2 className="text-2xl font-bold text-white mb-2">Forgot Password</h2>
-          <p className="text-muted-foreground text-sm">
-            Enter your email to receive a password reset link.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0D1F0F] flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-[#FF6B1A]/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Mail className="w-8 h-8 text-[#FF6B1A]" />
+          </div>
+          <h1 className="font-heading text-3xl font-bold text-white mb-2">Forgot password?</h1>
+          <p className="text-[#8B949E]">
+            Enter your email and we'll send you a reset link.
           </p>
         </div>
 
-        {success ? (
-          <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-lg flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 shrink-0" />
-            <div>
-              <h3 className="text-green-500 font-semibold mb-1">Check your inbox</h3>
-              <p className="text-sm text-green-400/80">
-                A password reset link has been sent to {email}. The link will expire in 1 hour.
-              </p>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-4 text-sm">
+              {error}
             </div>
+          )}
+
+          <div className="space-y-2">
+            <label className="text-[#8B949E] text-sm">Email address</label>
+            <input
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              required
+              className="w-full bg-[#152018] border border-[#1E3320] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#FF6B1A] transition-colors"
+            />
           </div>
-        ) : (
-          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-            {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2 text-red-500 text-sm">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <p>{error}</p>
-              </div>
-            )}
 
-            <div>
-              <Label htmlFor="email" className="sr-only">Email address</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="bg-background h-12"
-              />
-            </div>
+          <button
+            type="submit"
+            disabled={loading || !email}
+            className="w-full py-3 bg-[#FF6B1A] hover:bg-[#FF6B1A]/90 disabled:opacity-40 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+            {loading ? "Sending..." : "Send Reset Link"}
+          </button>
 
-            <div>
-              <Button type="submit" className="w-full h-12 font-bold" disabled={loading}>
-                {loading ? "Sending..." : "Send Reset Link"}
-              </Button>
-            </div>
-          </form>
-        )}
-
-        <div className="text-center text-sm mt-6">
-          <Link href="/auth/signin" className="text-accent hover:text-accent/80 font-medium">
-            Back to Sign in
+          <Link
+            href="/auth/signin"
+            className="flex items-center justify-center gap-2 text-[#8B949E] hover:text-white transition-colors text-sm mt-4"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to sign in
           </Link>
-        </div>
+        </form>
       </div>
     </div>
   );

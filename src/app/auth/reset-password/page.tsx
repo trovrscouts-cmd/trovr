@@ -1,12 +1,9 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { Loader2, Lock, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -14,147 +11,171 @@ function ResetPasswordForm() {
   const token = searchParams.get("token");
 
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [tokenValid, setTokenValid] = useState<boolean | null>(null);
 
-  if (!token) {
+  useEffect(() => {
+    if (!token) {
+      setTokenValid(false);
+      return;
+    }
+
+    fetch(`/api/auth/verify-reset-token?token=${token}`)
+      .then(r => r.json())
+      .then(d => setTokenValid(d.valid))
+      .catch(() => setTokenValid(false));
+  }, [token]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (password !== confirm) {
+      setError("Passwords don't match.");
+      return;
+    }
+
+    setLoading(true);
+
+    const res = await fetch("/api/auth/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, password }),
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      setDone(true);
+      setTimeout(() => router.push("/auth/signin"), 3000);
+    } else {
+      setError(data.error || "Failed to reset password. Please try again.");
+    }
+
+    setLoading(false);
+  };
+
+  if (tokenValid === null) {
     return (
-      <div className="text-center">
-        <h2 className="text-2xl font-bold text-white mb-2">Invalid Link</h2>
-        <p className="text-muted-foreground text-sm mb-6">
-          This password reset link is invalid or has expired.
-        </p>
-        <Link href="/auth/forgot-password">
-          <Button className="font-bold">Request New Link</Button>
-        </Link>
+      <div className="min-h-screen bg-[#0D1F0F] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#FF6B1A]" />
       </div>
     );
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      setLoading(false);
-      return;
-    }
-
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const res = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password })
-      });
-      
-      const data = await res.json();
-      
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to reset password");
-      }
-      
-      setSuccess(true);
-      setTimeout(() => {
-        router.push("/auth/signin");
-      }, 3000);
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (success) {
+  if (tokenValid === false) {
     return (
-      <div className="text-center">
-        <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle2 className="w-8 h-8" />
+      <div className="min-h-screen bg-[#0D1F0F] flex items-center justify-center p-4">
+        <div className="w-full max-w-md text-center">
+          <div className="text-5xl mb-6">⏰</div>
+          <h1 className="font-heading text-3xl font-bold text-white mb-3">Link expired</h1>
+          <p className="text-[#8B949E] mb-6">This password reset link is invalid or has expired.</p>
+          <Link
+            href="/auth/forgot-password"
+            className="inline-block px-6 py-3 bg-[#FF6B1A] text-white font-bold rounded-xl hover:bg-[#FF6B1A]/90"
+          >
+            Request new link
+          </Link>
         </div>
-        <h2 className="text-2xl font-bold text-white mb-2">Password Reset!</h2>
-        <p className="text-muted-foreground text-sm mb-6">
-          Your password has been successfully reset. Redirecting to sign in...
-        </p>
-        <Link href="/auth/signin">
-          <Button className="font-bold">Sign In Now</Button>
-        </Link>
+      </div>
+    );
+  }
+
+  if (done) {
+    return (
+      <div className="min-h-screen bg-[#0D1F0F] flex items-center justify-center p-4">
+        <div className="w-full max-w-md text-center">
+          <div className="w-20 h-20 bg-[#22C55E]/20 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CheckCircle2 className="w-10 h-10 text-[#22C55E]" />
+          </div>
+          <h1 className="font-heading text-3xl font-bold text-white mb-3">Password reset!</h1>
+          <p className="text-[#8B949E] mb-6">Your password has been updated. Redirecting to sign in...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <>
-      <div className="text-center mb-8">
-        <Link href="/" className="inline-block font-heading text-3xl font-bold tracking-tight text-white mb-6">
-          Trovr<span className="text-accent">.</span>
-        </Link>
-        <h2 className="text-2xl font-bold text-white mb-2">Create New Password</h2>
-        <p className="text-muted-foreground text-sm">
-          Please enter your new password below.
-        </p>
-      </div>
-
-      <form className="space-y-6" onSubmit={handleSubmit}>
-        {error && (
-          <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2 text-red-500 text-sm">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <p>{error}</p>
+    <div className="min-h-screen bg-[#0D1F0F] flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-[#FF6B1A]/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Lock className="w-8 h-8 text-[#FF6B1A]" />
           </div>
-        )}
-
-        <div>
-          <Label htmlFor="password">New Password</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            required
-            className="bg-background h-12 mt-1"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <h1 className="font-heading text-3xl font-bold text-white mb-2">Set new password</h1>
+          <p className="text-[#8B949E]">Choose a strong password for your account.</p>
         </div>
 
-        <div>
-          <Label htmlFor="confirmPassword">Confirm New Password</Label>
-          <Input
-            id="confirmPassword"
-            name="confirmPassword"
-            type="password"
-            required
-            className="bg-background h-12 mt-1"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-4 text-sm">
+              {error}
+            </div>
+          )}
 
-        <div>
-          <Button type="submit" className="w-full h-12 font-bold" disabled={loading}>
+          <div className="space-y-2">
+            <label className="text-[#8B949E] text-sm">New password</label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder="Minimum 8 characters"
+                required
+                className="w-full bg-[#152018] border border-[#1E3320] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#FF6B1A] transition-colors pr-12"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B949E] hover:text-white"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-[#8B949E] text-sm">Confirm password</label>
+            <input
+              type={showPassword ? "text" : "password"}
+              value={confirm}
+              onChange={e => setConfirm(e.target.value)}
+              placeholder="Re-enter your password"
+              required
+              className="w-full bg-[#152018] border border-[#1E3320] rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#FF6B1A] transition-colors"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || !password || !confirm}
+            className="w-full py-3 bg-[#FF6B1A] hover:bg-[#FF6B1A]/90 disabled:opacity-40 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
             {loading ? "Resetting..." : "Reset Password"}
-          </Button>
-        </div>
-      </form>
-    </>
+          </button>
+        </form>
+      </div>
+    </div>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md bg-card border border-border p-8 rounded-2xl shadow-xl">
-        <Suspense fallback={<div className="text-center py-8 text-white">Loading...</div>}>
-          <ResetPasswordForm />
-        </Suspense>
+    <Suspense fallback={
+      <div className="min-h-screen bg-[#0D1F0F] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[#FF6B1A]" />
       </div>
-    </div>
+    }>
+      <ResetPasswordForm />
+    </Suspense>
   );
 }

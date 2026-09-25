@@ -4,39 +4,60 @@ import { NextResponse } from "next/server";
 import { callGroq } from "@/lib/groqClient";
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-  const stats = await prisma.playerStat.findMany({
-    where: { userId: session.user.id },
-    orderBy: { date: "desc" },
-    take: 10,
-  });
+    if (!process.env.GROQ_API_KEY) {
+      return NextResponse.json({ error: "AI service not configured." }, { status: 503 });
+    }
 
-  if (stats.length < 3) return NextResponse.json({ insight: null });
+    const [stats, profile] = await Promise.all([
+      prisma.playerStat.findMany({
+        where: { userId: session.user.id },
+        orderBy: { date: "desc" },
+        take: 10,
+      }),
+      prisma.profile.findUnique({ where: { userId: session.user.id } })
+    ]);
 
-  const profile = await prisma.profile.findUnique({ where: { userId: session.user.id } });
+    if (stats.length < 3) {
+      return NextResponse.json({ error: "Log at least 3 matches to get AI insights." });
+    }
 
-  // Log AI usage
-  await prisma.aiUsageLog.create({
-    data: { userId: session.user.id, feature: "player_insight", tokensUsed: 0 }
-  });
+    const statsText = stats.map(s =>
+      `${s.date.toDateString()} vs ${s.opponent} (${s.matchType}): Runs=${s.runsScored ?? "-"}, Balls=${s.ballsFaced ?? "-"}, Wickets=${s.wickets ?? "-"}, Overs=${s.oversBowled ?? "-"}, Economy=${s.runsConceded && s.oversBowled ? (s.runsConceded / parseFloat(s.oversBowled.toString())).toFixed(2) : "-"}`
+    ).join("\n");
 
-  const statsText = stats.map(s =>
-    `Date: ${s.date.toDateString()}, Format: ${s.matchType}, Opponent: ${s.opponent}, Runs: ${s.runsScored ?? "-"}, Balls: ${s.ballsFaced ?? "-"}, Wickets: ${s.wickets ?? "-"}, Overs: ${s.oversBowled ?? "-"}, Runs conceded: ${s.runsConceded ?? "-"}, Maidens: ${s.maidens ?? "-"}`
-  ).join("\n");
+    const prompt = `This player is a ${profile?.playerRole || "cricketer"} from ${profile?.state || "India"}.
 
-  const prompt = `This player is a ${profile?.playerRole || "cricketer"} from ${profile?.state || "India"}. Here are their last ${stats.length} match performances:
-
+Last ${stats.length} matches:
 ${statsText}
 
-Write a 2-3 sentence encouraging, specific, data-driven insight about their performance. Mention actual numbers from their stats. End with one concrete suggestion to attract scouts. Do not use markdown or bullet points. Write in plain text only.`;
+Write 2-3 sentences of encouraging, specific, data-driven insight about their performance. Mention actual numbers. End with one concrete suggestion to attract scouts. Plain text only, no markdown.`;
 
-  const insight = await callGroq(prompt, "You are an expert cricket performance analyst who gives encouraging, specific, data-driven feedback to young cricketers in India.");
+    const insight = await callGroq(
+      prompt,
+      "You are an expert cricket performance analyst giving encouraging, specific feedback to young cricketers in India."
+    );
 
-  if (!insight) {
-    return NextResponse.json({ error: "Failed to generate insight. Please try again." }, { status: 500 });
+    if (!insight) {
+      return NextResponse.json({ error: "AI analysis failed. Please try again." }, { status: 500 });
+    }
+
+    try {
+      await prisma.aiUsageLog.create({
+        data: { userId: session.user.id, feature: "player_insight", tokensUsed: 0 }
+      });
+    } catch (e) {
+      console.error("Failed to log AI usage:", e);
+    }
+
+    return NextResponse.json({ insight });
+  } catch (error: any) {
+    console.error("Player insight error:", error);
+    return NextResponse.json({ error: "An error occurred. Please try again." }, { status: 500 });
   }
-
-  return NextResponse.json({ insight });
 }

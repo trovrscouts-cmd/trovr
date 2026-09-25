@@ -97,3 +97,45 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Custom scrollbar — dark theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D1F0F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E3320;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF6B1A;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1E3320 #0D1F0F;
+}
+
+/* Select dropdowns — dark theme */
+select {
+  background-color: #0D1F0F !important;
+  color: white !important;
+  border-color: #1E3320 !important;
+}
+
+select option {
+  background-color: #0D1F0F !important;
+  color: white !important;
+}
+
+/* Date input dark */
+input[type="date"] {
+  color-scheme: dark;
+}

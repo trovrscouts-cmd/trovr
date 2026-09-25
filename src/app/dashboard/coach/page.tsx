@@ -17,6 +17,17 @@ export default async function CoachDashboard() {
   const session = await auth();
   if (!session?.user?.id) redirect("/auth/signin");
 
+  // FIRST CHECK — before any other query — prevents dashboard flash
+  const accountCheck = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { accountStatus: true, role: true }
+  });
+
+  if (!accountCheck) redirect("/auth/signin");
+  if (accountCheck.accountStatus === "PENDING_DETAILS") redirect("/auth/professional-details");
+  if (accountCheck.accountStatus === "PENDING_APPROVAL" || accountCheck.accountStatus === "REJECTED") redirect("/pending-approval");
+  if (accountCheck.role !== "COACH") redirect("/dashboard/player");
+
   // Check account status directly from DB — not from token
   const currentUser = await prisma.user.findUnique({
     where: { id: session.user!.id as string },

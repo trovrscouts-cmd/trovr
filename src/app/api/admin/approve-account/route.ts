@@ -26,10 +26,63 @@ export async function POST(req: Request) {
 
   const newStatus = action === "approve" ? "ACTIVE" : "REJECTED";
 
-  await prisma.user.update({
+    await prisma.user.update({
     where: { id: userId },
     data: { accountStatus: newStatus }
   });
+
+  // Send email notification
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const { Resend } = await import("resend");
+      const resend = new Resend(process.env.RESEND_API_KEY);
+
+      if (action === "approve") {
+        await resend.emails.send({
+          from: "Trovr <noreply@trovr.in>",
+          to: user.email!,
+          subject: "Your Trovr account is approved! 🎉",
+          html: `
+            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; background: #0D1F0F; color: white; padding: 40px; border-radius: 16px;">
+              <h1 style="color: #FF6B1A; margin-bottom: 8px;">Welcome to Trovr! 🏏</h1>
+              <p style="color: #C8D5C9; font-size: 16px; margin-bottom: 24px;">
+                Hi ${user.name}, your <strong>${user.role?.toLowerCase()}</strong> account has been approved and is now active.
+              </p>
+              <a href="https://www.trovr.in/auth/signin" style="display: inline-block; background: #FF6B1A; color: white; padding: 14px 28px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 16px;">
+                Sign In to Your Dashboard →
+              </a>
+              <p style="color: #8B949E; font-size: 14px; margin-top: 24px;">
+                If you have any questions, reply to this email or contact us at support@trovr.in
+              </p>
+            </div>
+          `
+        });
+      } else {
+        await resend.emails.send({
+          from: "Trovr <noreply@trovr.in>",
+          to: user.email!,
+          subject: "Update on your Trovr application",
+          html: `
+            <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; background: #0D1F0F; color: white; padding: 40px; border-radius: 16px;">
+              <h1 style="color: #FF6B1A; margin-bottom: 8px;">Application Update</h1>
+              <p style="color: #C8D5C9; font-size: 16px; margin-bottom: 16px;">
+                Hi ${user.name}, unfortunately your ${user.role?.toLowerCase()} application was not approved at this time.
+              </p>
+              <p style="color: #C8D5C9; font-size: 16px; margin-bottom: 24px;">
+                This may be due to insufficient verification documents. Please email us to appeal or re-apply with additional documentation.
+              </p>
+              <a href="mailto:support@trovr.in?subject=Appeal - ${user.email}" style="display: inline-block; background: #FF6B1A; color: white; padding: 14px 28px; border-radius: 12px; text-decoration: none; font-weight: bold;">
+                Contact Support
+              </a>
+            </div>
+          `
+        });
+      }
+    } catch (emailError) {
+      console.error("Failed to send approval email:", emailError);
+      // Don't fail the whole request if email fails
+    }
+  }
 
   // Also update profile verification status if approving
   if (action === "approve") {

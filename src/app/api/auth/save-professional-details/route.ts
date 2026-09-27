@@ -9,10 +9,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { name, phone, gender, organization, jobTitle, idProofUrl } = await req.json();
+    const {
+      name,
+      phone,
+      gender,
+      city,
+      state,
+      yearsOfExperience,
+      organization,
+      jobTitle,
+      idProofUrl
+    } = await req.json();
 
     if (!name || !phone || !organization || !jobTitle || !idProofUrl) {
-      return NextResponse.json({ error: "All fields are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "All required fields are missing" },
+        { status: 400 }
+      );
     }
 
     // Update user with professional details and set status to PENDING_APPROVAL
@@ -20,7 +33,7 @@ export async function POST(req: Request) {
       where: { id: session.user.id },
       data: {
         name,
-        phone,
+        phone: phone || null,
         gender: gender || null,
         organization,
         jobTitle,
@@ -29,14 +42,27 @@ export async function POST(req: Request) {
       }
     });
 
-    // Update profile with organization
+    // Update profile with city, state, yearsOfExperience
     await prisma.profile.upsert({
       where: { userId: session.user.id },
-      update: { organization, idProof: idProofUrl },
+      update: {
+        organization,
+        idProof: idProofUrl,
+        city: city || null,
+        state: state || null,
+        yearsOfExp: yearsOfExperience
+          ? parseInt(yearsOfExperience)
+          : null,
+      },
       create: {
         userId: session.user.id,
         organization,
         idProof: idProofUrl,
+        city: city || null,
+        state: state || null,
+        yearsOfExp: yearsOfExperience
+          ? parseInt(yearsOfExperience)
+          : null,
       }
     });
 
@@ -74,6 +100,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("Save professional details error:", error);
-    return NextResponse.json({ error: "Failed to save details: " + error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to save details: " + error.message },
+      { status: 500 }
+    );
   }
 }

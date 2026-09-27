@@ -35,6 +35,19 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
     // Client-side validation before sending
     const validationErrors: string[] = [];
     if (!data.name || (data.name as string).trim() === "") validationErrors.push("Full name is required");
+
+    // Phone validation — Indian format
+    const phone = (data.phone as string || "").replace(/\D/g, "");
+    if (phone && !/^[6-9]\d{9}$/.test(phone)) {
+      setMessage({
+        type: "error",
+        text: "Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9)."
+      });
+      setIsSubmitting(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     if (!data.city || (data.city as string).trim() === "") validationErrors.push("City is required");
     if (!data.state || (data.state as string).trim() === "") validationErrors.push("State is required");
     if (data.bowlingSpeedKmh && parseInt(data.bowlingSpeedKmh as string) > 165) {
@@ -54,6 +67,7 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
     } else {
       setMessage({ type: "error", text: result.error || "Failed to update profile. Please check your entries and try again." });
     }
+
     setIsSubmitting(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -81,22 +95,41 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
               <Label htmlFor="name">Full Name</Label>
               <Input id="name" name="name" defaultValue={user.name || ""} required />
             </div>
+
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
-              <Input id="phone" name="phone" defaultValue={user.phone || ""} />
+              <Label>Phone Number</Label>
+              <div className="flex gap-1">
+                <span className="flex items-center px-3 bg-[#0D1F0F] border border-[#1E3320] rounded-lg text-[#8B949E] text-sm flex-shrink-0">
+                  +91
+                </span>
+                <Input
+                  name="phone"
+                  defaultValue={(user.phone || "").replace(/^(\+91|91)/, "")}
+                  placeholder="9876543210"
+                  maxLength={10}
+                  onChange={e => {
+                    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  }}
+                  className="flex-1"
+                />
+              </div>
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="dateOfBirth">Date of Birth</Label>
               <Input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={profile.dateOfBirth || ""} />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="city">City</Label>
               <Input id="city" name="city" defaultValue={profile.city || ""} required />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="state">State / Province</Label>
               <Input id="state" name="state" defaultValue={profile.state || ""} required />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="gender">Gender</Label>
               <select id="gender" name="gender" defaultValue={user.gender || ""} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
@@ -106,6 +139,7 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
                 <option value="OTHER">Other</option>
               </select>
             </div>
+
             <div className="space-y-2 md:col-span-2">
               <Label>My Academy (optional)</Label>
               <select name="academyId" defaultValue={profile.academyId || ""} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
@@ -118,6 +152,7 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
               </select>
               <p className="text-xs text-muted-foreground">The academy will be notified and must verify your enrollment before the badge appears on your profile.</p>
             </div>
+
             <div className="space-y-2 md:col-span-2">
               <Label>My Coaches (optional — select one or more)</Label>
               <div className="border border-input rounded-lg p-3 max-h-48 overflow-y-auto space-y-2 bg-background">
@@ -159,13 +194,14 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="playerRole">Primary Role</Label>
-              <select id="playerRole" name="playerRole" defaultValue={profile.playerRole || "BATSMAN"} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              <select id="playerRole" name="playerRole" defaultValue={profile.playerRole || "BATSMAN"} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                 <option value="BATSMAN">Batsman</option>
                 <option value="BOWLER">Bowler</option>
                 <option value="ALL_ROUNDER">All Rounder</option>
                 <option value="WICKET_KEEPER">Wicket Keeper</option>
               </select>
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="battingStyle">Batting Style</Label>
               <select id="battingStyle" name="battingStyle" defaultValue={profile.battingStyle || "RIGHT_HAND"} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
@@ -173,6 +209,7 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
                 <option value="LEFT_HAND">Left Hand</option>
               </select>
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="bowlingStyle">Bowling Style</Label>
               <select id="bowlingStyle" name="bowlingStyle" defaultValue={profile.bowlingStyle || "NONE"} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
@@ -186,6 +223,7 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
                 <option value="LEFT_ARM_UNORTHODOX">Left Arm Unorthodox</option>
               </select>
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="bowlingSpeedKmh">Avg Bowling Speed (km/h)</Label>
               <Input
@@ -205,6 +243,7 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
               <p className="text-xs text-muted-foreground">Maximum 165 km/h</p>
             </div>
           </div>
+
           <div className="space-y-2 mt-4">
             <Label htmlFor="bio">Bio / Career Summary</Label>
             <textarea id="bio" name="bio" defaultValue={profile.bio || ""} rows={4} className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" placeholder="Tell scouts about your journey, strengths, and goals..."></textarea>
@@ -212,13 +251,13 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
         </CardContent>
       </Card>
 
-            <Card>
+      <Card>
         <CardHeader>
           <CardTitle className="text-white">Highest Match Level</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground text-sm">
-            Select the highest level of competitive cricket you have played. 
+            Select the highest level of competitive cricket you have played.
             District level and above require a certificate or proof for verification.
           </p>
 
@@ -254,7 +293,7 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
             <div className="space-y-2 mt-4 p-4 bg-[#0D1F0F] rounded-xl border border-[#FF6B1A]/20">
               <Label>Upload Certificate / Proof *</Label>
               <p className="text-xs text-[#8B949E]">
-                Upload your selection letter, certificate, or any official document proving you played at {highestMatchLevel.toLowerCase()} level. 
+                Upload your selection letter, certificate, or any official document proving you played at {highestMatchLevel.toLowerCase()} level.
                 Admin will verify this and add a badge to your profile.
               </p>
               <FileUpload
@@ -288,7 +327,7 @@ export default function ProfileForm({ user, profile, academies = [], coaches = [
           )}
         </CardContent>
       </Card>
-      
+
       <Card>
         <CardHeader>
           <CardTitle className="text-white">Profile Photos</CardTitle>

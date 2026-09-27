@@ -15,29 +15,39 @@ interface Certification {
   year: string;
 }
 
-export default function CoachProfileForm({ user, profile }: { user: any, profile: any }) {
+const INDIAN_STATES = [
+  "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh",
+  "Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand",
+  "Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur",
+  "Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan",
+  "Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh",
+  "Uttarakhand","West Bengal"
+];
+
+export default function CoachProfileForm({
+  user,
+  profile,
+}: {
+  user: { name: string; image: string; phone?: string; gender?: string; city?: string; state?: string; };
+  profile: any;
+}) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [profileImage, setProfileImage] = useState(user.image || "");
-  const [coverPhoto, setCoverPhoto] = useState(profile.coverPhoto || "");
-  const [idProof, setIdProof] = useState(profile.idProof || "");
 
-  const initialCerts: Certification[] = profile.certifications ? JSON.parse(profile.certifications) : [];
+  const initialCerts: Certification[] = profile.certifications
+    ? JSON.parse(profile.certifications)
+    : [];
+
   const [certifications, setCertifications] = useState<Certification[]>(
     initialCerts.length > 0 ? initialCerts : [{ name: "", issuingBody: "", year: "" }]
   );
 
-  const addCertification = () => {
-    setCertifications([...certifications, { name: "", issuingBody: "", year: "" }]);
-  };
-
-  const removeCertification = (index: number) => {
-    setCertifications(certifications.filter((_, i) => i !== index));
-  };
-
-  const updateCertification = (index: number, field: keyof Certification, value: string) => {
+  const addCertification = () => setCertifications([...certifications, { name: "", issuingBody: "", year: "" }]);
+  const removeCertification = (i: number) => setCertifications(certifications.filter((_, idx) => idx !== i));
+  const updateCertification = (i: number, field: keyof Certification, value: string) => {
     const updated = [...certifications];
-    updated[index][field] = value;
+    updated[i][field] = value;
     setCertifications(updated);
   };
 
@@ -49,10 +59,6 @@ export default function CoachProfileForm({ user, profile }: { user: any, profile
     const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(formData.entries());
     data.image = profileImage;
-    data.coverPhoto = coverPhoto;
-    data.idProofUrl = idProof;
-
-    // Filter out empty certifications and stringify
     const validCerts = certifications.filter(c => c.name.trim() !== "");
     (data as any).certifications = JSON.stringify(validCerts);
 
@@ -63,12 +69,10 @@ export default function CoachProfileForm({ user, profile }: { user: any, profile
     }
 
     const result = await updateCoachProfile(data);
-
-    if (result.success) {
-      setMessage({ type: "success", text: "Coach profile updated successfully!" });
-    } else {
-      setMessage({ type: "error", text: result.error || "Failed to update profile." });
-    }
+    setMessage(result.success
+      ? { type: "success", text: "Profile updated successfully!" }
+      : { type: "error", text: result.error || "Failed to update profile." }
+    );
     setIsSubmitting(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -76,12 +80,19 @@ export default function CoachProfileForm({ user, profile }: { user: any, profile
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {message && (
-        <div className={`p-4 rounded-lg flex items-start gap-2 ${message.type === "success" ? "bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20" : "bg-red-500/10 text-red-400 border border-red-500/20"}`}>
-          {message.type === "success" ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
+        <div className={`p-4 rounded-lg flex items-start gap-2 ${
+          message.type === "success"
+            ? "bg-[#22C55E]/10 text-[#22C55E] border border-[#22C55E]/20"
+            : "bg-red-500/10 text-red-400 border border-red-500/20"
+        }`}>
+          {message.type === "success"
+            ? <CheckCircle2 className="w-5 h-5 shrink-0" />
+            : <AlertCircle className="w-5 h-5 shrink-0" />}
           <p className="text-sm">{message.text}</p>
         </div>
       )}
 
+      {/* Basic Info */}
       <Card>
         <CardHeader>
           <CardTitle className="text-white">Basic Information</CardTitle>
@@ -89,12 +100,19 @@ export default function CoachProfileForm({ user, profile }: { user: any, profile
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
-              <Input id="name" name="name" defaultValue={user.name} required className="bg-[#0D1F0F] border-[#1E3320]" />
+              <Label>Full Name *</Label>
+              <Input name="name" defaultValue={user.name} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="specialization">Specialization</Label>
-              <select id="specialization" name="specialization" defaultValue={profile.specialization || ""} className="flex h-10 w-full rounded-md border border-[#1E3320] bg-[#0D1F0F] px-3 py-2 text-sm text-white">
+              <Label>Phone</Label>
+              <div className="flex gap-1">
+                <span className="flex items-center px-3 bg-[#0D1F0F] border border-[#1E3320] rounded-lg text-[#8B949E] text-sm">+91</span>
+                <Input name="phone" defaultValue={user.phone?.replace("91", "") || ""} placeholder="9876543210" maxLength={10} className="flex-1" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Specialization</Label>
+              <select name="specialization" defaultValue={profile.specialization || ""} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                 <option value="">Select Specialization</option>
                 <option value="Batting Coach">Batting Coach</option>
                 <option value="Bowling Coach">Bowling Coach</option>
@@ -105,106 +123,98 @@ export default function CoachProfileForm({ user, profile }: { user: any, profile
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="experienceYears">Years of Experience</Label>
-              <Input id="experienceYears" name="experienceYears" type="number" defaultValue={profile.yearsOfExp} className="bg-[#0D1F0F] border-[#1E3320]" />
+              <Label>Years of Experience</Label>
+              <Input name="experienceYears" type="number" min="0" max="50" defaultValue={profile.yearsOfExp || ""} placeholder="e.g. 8" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="city">City</Label>
-              <Input id="city" name="city" defaultValue={profile.city} className="bg-[#0D1F0F] border-[#1E3320]" />
+              <Label>Date of Birth</Label>
+              <Input name="dateOfBirth" type="date" defaultValue={profile.dob ? new Date(profile.dob).toISOString().split("T")[0] : ""} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="state">State</Label>
-              <Input id="state" name="state" defaultValue={profile.state} className="bg-[#0D1F0F] border-[#1E3320]" />
+              <Label>Gender</Label>
+              <select name="gender" defaultValue={user.gender || ""} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                <option value="">Prefer not to say</option>
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label>City</Label>
+              <Input name="city" defaultValue={profile.city || user.city || ""} placeholder="e.g. Mumbai" />
+            </div>
+            <div className="space-y-2">
+              <Label>State</Label>
+              <select name="state" defaultValue={profile.state || user.state || ""} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                <option value="">Select state</option>
+                {INDIAN_STATES.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
             </div>
           </div>
-          <div className="space-y-2 mt-4">
-            <Label htmlFor="bio">Bio / About</Label>
-            <textarea id="bio" name="bio" defaultValue={profile.bio} rows={4} className="flex w-full rounded-md border border-[#1E3320] bg-[#0D1F0F] px-3 py-2 text-sm text-white" />
+          <div className="space-y-2">
+            <Label>Bio / About</Label>
+            <textarea name="bio" defaultValue={profile.bio || ""} rows={4} placeholder="Tell players and academies about your coaching philosophy and experience..." className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
           </div>
         </CardContent>
       </Card>
 
-      {/* NEW: Certifications & Qualifications tab */}
+      {/* Certifications */}
       <Card className="border-[#FF6B1A]/30">
         <CardHeader>
           <CardTitle className="text-white flex items-center gap-2">
             <Award className="w-5 h-5 text-[#FF6B1A]" /> Certifications & Qualifications
           </CardTitle>
-          <CardDescription>These will be displayed prominently on your public coach profile.</CardDescription>
+          <CardDescription>Displayed prominently on your public coach profile.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {certifications.map((cert, index) => (
-            <div key={index} className="flex flex-col md:flex-row gap-3 p-4 bg-[#0D1F0F] rounded-xl border border-[#1E3320]">
+          {certifications.map((cert, i) => (
+            <div key={i} className="flex flex-col md:flex-row gap-3 p-4 bg-[#0D1F0F] rounded-xl border border-[#1E3320]">
               <div className="flex-1 space-y-2">
                 <Label className="text-xs">Certification Name</Label>
-                <Input
-                  placeholder="e.g. BCCI Level 2 Coaching Certificate"
-                  value={cert.name}
-                  onChange={e => updateCertification(index, "name", e.target.value)}
-                  className="bg-[#152018] border-[#1E3320]"
-                />
+                <Input placeholder="e.g. BCCI Level 2 Coaching Certificate" value={cert.name} onChange={e => updateCertification(i, "name", e.target.value)} />
               </div>
               <div className="flex-1 space-y-2">
                 <Label className="text-xs">Issuing Body</Label>
-                <Input
-                  placeholder="e.g. BCCI / NCA"
-                  value={cert.issuingBody}
-                  onChange={e => updateCertification(index, "issuingBody", e.target.value)}
-                  className="bg-[#152018] border-[#1E3320]"
-                />
+                <Input placeholder="e.g. BCCI / NCA" value={cert.issuingBody} onChange={e => updateCertification(i, "issuingBody", e.target.value)} />
               </div>
-              <div className="w-full md:w-32 space-y-2">
+              <div className="w-full md:w-28 space-y-2">
                 <Label className="text-xs">Year</Label>
-                <Input
-                  type="number"
-                  placeholder="2022"
-                  value={cert.year}
-                  onChange={e => updateCertification(index, "year", e.target.value)}
-                  className="bg-[#152018] border-[#1E3320]"
-                />
+                <Input type="number" placeholder="2022" value={cert.year} onChange={e => updateCertification(i, "year", e.target.value)} />
               </div>
               <div className="flex items-end">
-                <button
-                  type="button"
-                  onClick={() => removeCertification(index)}
-                  className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors h-10"
-                >
+                <button type="button" onClick={() => removeCertification(i)} className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg">
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
           ))}
-          <Button type="button" variant="outline" onClick={addCertification} className="w-full gap-2 border-dashed border-[#1E3320]">
+          <Button type="button" variant="outline" onClick={addCertification} className="w-full gap-2 border-dashed">
             <Plus className="w-4 h-4" /> Add Certification
           </Button>
         </CardContent>
       </Card>
 
+      {/* Profile Photo */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-white">Media & Verification</CardTitle>
-          <CardDescription>Upload photos and ID proof for the "Verified Coach" badge.</CardDescription>
+          <CardTitle className="text-white">Profile Photo</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label>Profile Photo</Label>
-            <FileUpload value={profileImage} onChange={setProfileImage} accept="image/*" folder="trovr/coach-profiles" label="Upload profile photo" previewType="image" maxSizeMB={5} />
-          </div>
-          <div className="space-y-2">
-            <Label>Cover Photo</Label>
-            <FileUpload value={coverPhoto} onChange={setCoverPhoto} accept="image/*" folder="trovr/coach-covers" label="Upload cover photo" previewType="image" maxSizeMB={10} />
-          </div>
-          <div className="space-y-2">
-            <Label>ID Proof / Certificate Scan (for verification)</Label>
-            <FileUpload value={idProof} onChange={setIdProof} accept="image/*" folder="trovr/coach-id-proofs" label="Upload ID or certificate photo" previewType="image" maxSizeMB={10} />
-          </div>
+        <CardContent>
+          <FileUpload
+            value={profileImage}
+            onChange={setProfileImage}
+            accept="image/*"
+            folder="trovr/coach-profiles"
+            label="Upload profile photo"
+            previewType="image"
+            maxSizeMB={5}
+          />
         </CardContent>
       </Card>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isSubmitting} className="w-full md:w-auto px-8 bg-[#FF6B1A] hover:bg-[#FF6B1A]/90 text-white font-bold">
-          {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-          {isSubmitting ? "Saving..." : "Save Profile"}
+        <Button type="submit" disabled={isSubmitting} className="px-8 bg-[#FF6B1A] hover:bg-[#FF6B1A]/90">
+          {isSubmitting ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Saving...</> : "Save Profile"}
         </Button>
       </div>
     </form>

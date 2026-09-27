@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import ApprovalButton from "./ApprovalButton";
+import IdProofModal from "@/components/ui/IdProofModal";
 
 export default async function AdminApprovalsPage() {
   const pendingUsers = await prisma.user.findMany({
@@ -105,14 +106,10 @@ export default async function AdminApprovalsPage() {
 
                     {/* ID Proof */}
                     {(user.idProofUrl || user.profile?.idProof || user.coachProfile?.idProof) && (
-                      <a
-                        href={user.idProofUrl || user.profile?.idProof || user.coachProfile?.idProof || "#"}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF6B1A]/10 border border-[#FF6B1A]/30 text-[#FF6B1A] text-sm font-medium rounded-lg hover:bg-[#FF6B1A]/20 transition-colors"
-                      >
-                        📄 View ID / Employment Proof
-                      </a>
+                      <IdProofModal
+                        url={user.idProofUrl || user.profile?.idProof || user.coachProfile?.idProof || ""}
+                        label="View ID / Employment Proof"
+                      />
                     )}
                   </div>
 

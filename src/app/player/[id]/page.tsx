@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +34,55 @@ export default async function PublicPlayerProfile({
 }) {
   const { id } = await params;
   const session = await auth();
-  const isOwner = session?.user?.id === id;
+
+  // Must be logged in to view any profile
+  if (!session?.user?.id) {
+    redirect(`/auth/signin?callbackUrl=/player/${id}`);
+  }
+
+  const isOwner = session.user.id === id;
+  const viewerRole = (session.user as any).role as string;
+
+    // Access control — who can view this player profile
+  if (!isOwner) {
+    if (viewerRole === "COACH") {
+      // Coach can only view their accepted students
+      const coachProfile = await prisma.coachProfile.findUnique({
+        where: { userId: session.user.id }
+      });
+
+      if (coachProfile) {
+        const isStudent = await prisma.coachStudent.findFirst({
+          where: {
+            coachId: coachProfile.id,
+            playerId: id,
+            status: "ACCEPTED"
+          }
+        });
+
+        if (!isStudent) {
+          redirect("/dashboard/coach");
+        }
+      }
+    }
+
+    if (viewerRole === "ACADEMY") {
+      // Academy can only view their enrolled players
+      const isEnrolled = await prisma.profile.findFirst({
+        where: {
+          userId: id,
+          academyId: session.user.id
+        }
+      });
+
+      if (!isEnrolled) {
+        redirect("/dashboard/academy");
+      }
+    }
+
+    // SCOUT and PLAYER (viewing other players) — allowed
+    // No restriction for scouts, they can see all players
+  }
 
   let scoutIsPro = true;
   if (session?.user?.id) {

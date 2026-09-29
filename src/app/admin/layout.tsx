@@ -22,19 +22,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   const navItems = [
-    { href: "/admin", label: "📊 Overview" },    
-    { href: "/admin/approvals", label: "⏳ Approvals" },
-    { href: "/admin/users", label: "👥 All Users" },
-    { href: "/admin/players", label: "🏏 Players" },
-    { href: "/admin/scouts", label: "🔍 Scouts" },
-    { href: "/admin/academies", label: "🏫 Academies" },
-    { href: "/admin/coaches", label: "🎯 Coaches" },
-    { href: "/admin/trials", label: "📋 Trials" },
-    { href: "/admin/verification", label: "✅ Verifications" },
-    { href: "/admin/payments", label: "💳 Payments" },
-    { href: "/admin/posts", label: "📝 Community Posts" },
-    { href: "/admin/reports", label: "🚩 Reports" },
-  ];
+  { href: "/admin", label: "📊 Overview" },
+  { href: "/admin/approvals", label: "⏳ Approvals" },
+  { href: "/admin/users", label: "👥 All Users" },
+  { href: "/admin/players", label: "🏏 Players" },
+  { href: "/admin/scouts", label: "🔍 Scouts" },
+  { href: "/admin/academies", label: "🏫 Academies" },
+  { href: "/admin/coaches", label: "🎯 Coaches" },
+  { href: "/admin/trials", label: "📋 Trials" },
+  { href: "/admin/verification", label: "✅ Verifications" },
+  { href: "/admin/payments", label: "💳 Payments" },
+  { href: "/admin/posts", label: "📝 Community Posts" },
+  { href: "/admin/reports", label: "🚩 Reports" },
+];
 
   return (
     <div className="flex min-h-screen bg-[#0A0A0A]">

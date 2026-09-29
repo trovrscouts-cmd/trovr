@@ -78,7 +78,7 @@ export default async function AdminUsersPage({
             {users.map((user) => (
               <tr key={user.id} className="border-b border-white/5 hover:bg-white/5">
                 <td className="px-4 py-3 text-white font-medium">
-                  <Link href={user.role === "PLAYER" ? `/player/${user.id}` : "#"} className="hover:text-[#FF6B1A]">
+                  <Link href={`/admin/users/${user.id}`} className="hover:text-[#FF6B1A] transition-colors">
                     {user.name || "—"}
                   </Link>
                 </td>

@@ -4,13 +4,55 @@ import BackButton from "@/components/ui/BackButton";
 import { Shield, MapPin, Star, CheckCircle, Award } from "lucide-react";
 import ReportButton from "@/components/ui/ReportButton";
 import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 
 export default async function CoachPublicProfile({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
   const { id } = resolvedParams;
 
-  const session = await auth();
-  const isOwner = session?.user?.id === id;
+    const session = await auth();
+
+  // Must be logged in
+  if (!session?.user?.id) {
+    redirect(`/auth/signin?callbackUrl=/coach-public/${id}`);
+  }
+
+  const viewerRole = (session.user as any).role;
+  const isOwner = session.user.id === id;
+
+  // Access control for coach profiles:
+  // - Scout: can ONLY see if this coach left an endorsement on one of their shortlisted players
+  // - Player: can ONLY see their own approved coach
+  // - Academy: can see if this coach works at their academy
+  // - Coach (owner): can always see their own profile
+  if (!isOwner) {
+    if (viewerRole === "PLAYER") {
+      // Player can only see their own coach
+      const coachProfile = await prisma.coachProfile.findUnique({ where: { userId: id } });
+      if (coachProfile) {
+        const isMyCoach = await prisma.coachStudent.findFirst({
+          where: { coachId: coachProfile.id, playerId: session.user.id, status: "ACCEPTED" }
+        });
+        if (!isMyCoach) redirect("/dashboard/player");
+      }
+    }
+
+    if (viewerRole === "SCOUT") {
+      // Scout can only see coach profile if this coach endorsed one of the players they viewed
+      const hasEndorsedPlayer = await prisma.coachEndorsement.findFirst({
+        where: { coachId: id, isPublic: true }
+      });
+      if (!hasEndorsedPlayer) redirect("/dashboard/scout");
+    }
+
+    if (viewerRole === "ACADEMY") {
+      // Academy can see if this coach works at their academy
+      const isAcademyCoach = await (prisma as any).academyCoach.findFirst({
+        where: { academyId: session.user.id, coachId: id, status: "ACCEPTED" }
+      });
+      if (!isAcademyCoach) redirect("/dashboard/academy");
+    }
+  }
 
   const coach = await prisma.user.findUnique({
     where: { id, role: "COACH" },

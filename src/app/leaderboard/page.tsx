@@ -1,15 +1,17 @@
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import LeaderboardClient from "./LeaderboardClient";
 
 const INDIAN_STATES = [
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
-  "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand",
-  "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
-  "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan",
-  "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
-  "Uttarakhand", "West Bengal"
+  "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh",
+  "Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand",
+  "Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur",
+  "Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan",
+  "Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh",
+  "Uttarakhand","West Bengal"
 ];
 
 export default async function LeaderboardPage({
@@ -17,29 +19,28 @@ export default async function LeaderboardPage({
 }: {
   searchParams: { role?: string; state?: string }
 }) {
+  const session = await auth();
+
+  // Must be logged in to view leaderboard
+  if (!session?.user?.id) {
+    redirect("/auth/signin?callbackUrl=/leaderboard");
+  }
+
   const { role = "BATTING", state } = await searchParams;
 
-  const whereClause: any = {
-    iqScore: { gt: 0 },
-  };
-
+  const whereClause: any = { iqScore: { gt: 0 } };
   if (role) whereClause.playerRole = role;
   if (state) whereClause.state = state;
 
   const entries = await prisma.leaderboardEntry.findMany({
     where: whereClause,
     include: {
-      user: {
-        include: {
-          profile: true,
-        }
-      }
+      user: { include: { profile: true } }
     },
     orderBy: { iqScore: "desc" },
     take: 50,
   });
 
-  // Assign ranks
   const ranked = entries.map((e, i) => ({ ...e, rank: i + 1 }));
 
   return (

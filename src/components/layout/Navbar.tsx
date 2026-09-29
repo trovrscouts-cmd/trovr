@@ -58,12 +58,14 @@ export function Navbar() {
               </Link>
             ))}
 
-            <Link
-              href="/leaderboard"
-              className="text-sm text-muted-foreground hover:text-white transition-colors"
-            >
-              Leaderboard
-            </Link>
+            {session && (
+              <Link
+                href="/leaderboard"
+                className="text-sm text-muted-foreground hover:text-white transition-colors"
+              >
+                Leaderboard
+              </Link>
+            )}
           </nav>
 
           {/* Desktop Auth */}
@@ -149,13 +151,15 @@ export function Navbar() {
                 </Link>
               ))}
 
-              <Link
-                href="/leaderboard"
-                className="text-xl font-medium text-foreground hover:text-accent transition-colors"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Leaderboard
-              </Link>
+              {session && (
+                <Link
+                  href="/leaderboard"
+                  className="text-xl font-medium text-foreground hover:text-accent transition-colors"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Leaderboard
+                </Link>
+              )}
             </nav>
 
             <div className="p-6 border-t border-border/50 flex flex-col space-y-4">

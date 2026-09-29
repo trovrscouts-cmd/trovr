@@ -33,9 +33,6 @@ export default auth((req) => {
     pathname.startsWith("/guidelines") ||
     pathname.startsWith("/careers") ||
     pathname.startsWith("/press") ||
-    pathname.startsWith("/scout-public") ||
-    pathname.startsWith("/coach-public") ||
-    pathname.startsWith("/academy-public") ||
     pathname.startsWith("/pending-approval") ||
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_next") ||

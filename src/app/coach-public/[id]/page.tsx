@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import BackButton from "@/components/ui/BackButton";
-import { Shield, MapPin, Star, CheckCircle, Award } from "lucide-react";
+import { Shield, MapPin, Star, CheckCircle, Award, Zap } from "lucide-react";
 import ReportButton from "@/components/ui/ReportButton";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
@@ -10,7 +10,7 @@ export default async function CoachPublicProfile({ params }: { params: Promise<{
   const resolvedParams = await params;
   const { id } = resolvedParams;
 
-    const session = await auth();
+  const session = await auth();
 
   // Must be logged in
   if (!session?.user?.id) {
@@ -61,6 +61,11 @@ export default async function CoachPublicProfile({ params }: { params: Promise<{
 
   if (!coach) notFound();
 
+  // Calculate coach rating if not already stored
+  const coachRating = coach.coachRating !== null && coach.coachRating !== undefined
+    ? coach.coachRating
+    : null;
+
   const cp = coach.coachProfile;
 
   return (
@@ -109,6 +114,31 @@ export default async function CoachPublicProfile({ params }: { params: Promise<{
               <div className="bg-card border border-border rounded-xl p-6">
                 <h2 className="text-white font-bold mb-3">About</h2>
                 <p className="text-muted-foreground leading-relaxed">{cp.bio}</p>
+              </div>
+            )}
+
+            {coachRating !== null && (
+              <div className="bg-[#152018] border border-[#1E3320] rounded-xl p-5">
+                <h3 className="text-white font-bold mb-3 flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-[#FF6B1A]" /> Coach Rating
+                </h3>
+                <div className="flex items-center gap-4">
+                  <div className="text-4xl font-black text-[#FF6B1A]">
+                    {coachRating.toFixed(1)}
+                    <span className="text-lg text-[#8B949E] font-normal">/10</span>
+                  </div>
+                  <div className="flex-1">
+                    <div className="h-2 bg-[#1E3320] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#FF6B1A] rounded-full"
+                        style={{ width: `${coachRating * 10}%` }}
+                      />
+                    </div>
+                    <p className="text-[#8B949E] text-xs mt-1">
+                      Based on student performance improvement
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
 

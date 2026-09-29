@@ -156,10 +156,19 @@ export default async function PlayerDashboard() {
             <Zap className="w-3 h-3 text-[#FF6B1A]" /> Trovr IQ Score
           </p>
           <IQScore
-            score={userWithRelations.trovIqScore ?? iqData.total}
+            score={userWithRelations.trovIqScore ?? iqData.composite}
             size="lg"
+            isProvisional={iqData.isProvisional}
             showBreakdown={true}
-            breakdown={iqData}
+            breakdown={{
+              battingRating: iqData.battingRating,
+              bowlingRating: iqData.bowlingRating,
+              fieldingRating: iqData.fieldingRating,
+              consistencyIndex: iqData.consistencyIndex,
+              trend: iqData.trend,
+              verifiedCount: iqData.verifiedCount,
+              matchCount: iqData.matchCount,
+            }}
             isPro={sub.isPro}
           />
           {stats.length < 3 && (

@@ -65,7 +65,15 @@ model User {
   razorpaySubscriptionId String?
   razorpayCustomerId     String?
   trovIqScore            Float?
+  trovIqBattingRating    Float?
+  trovIqBowlingRating    Float?
+  trovIqFieldingRating   Float?
+  trovIqIsProvisional    Boolean  @default(true)
   trovIqLastUpdated      DateTime?
+  coachRating            Float?
+  coachRatingLastUpdated DateTime?
+  academyRanking         Float?
+  academyRankingLastUpdated DateTime?
   whatsappNumber         String?   @unique
   whatsappVerified       Boolean   @default(false)
 
@@ -524,15 +532,19 @@ model Report {
 }
 
 model LeaderboardEntry {
-  id         String   @id @default(cuid())
-  userId     String   @unique
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  playerRole String?
-  state      String?
-  iqScore    Float    @default(0)
-  rank       Int?
-  weekOf     DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  playerRole      String?
+  state           String?
+  iqScore         Float    @default(0)
+  battingRating   Float?
+  bowlingRating   Float?
+  fieldingRating  Float?
+  isProvisional   Boolean  @default(true)
+  rank            Int?
+  weekOf          DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model CoachEndorsement {

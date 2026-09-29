@@ -28,7 +28,10 @@ export default async function LeaderboardPage({
 
   const { role = "BATTING", state } = await searchParams;
 
-  const whereClause: any = { iqScore: { gt: 0 } };
+  const whereClause: any = {
+    iqScore: { gt: 0 },
+    isProvisional: false, // Only non-provisional scores on leaderboard
+  };
   if (role) whereClause.playerRole = role;
   if (state) whereClause.state = state;
 

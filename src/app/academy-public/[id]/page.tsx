@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import BackButton from "@/components/ui/BackButton";
 import ReportButton from "@/components/ui/ReportButton";
 import VerifiedBadges from "@/components/ui/VerifiedBadges";
-import { MapPin, Building2, Award, ShieldCheck, Users } from "lucide-react";
+import { MapPin, Building2, Award, ShieldCheck, Users, Zap } from "lucide-react";
 
 export default async function AcademyPublicProfile({
   params
@@ -114,6 +114,31 @@ export default async function AcademyPublicProfile({
             <p className="text-[#8B949E] text-sm mt-1">Est. Year</p>
           </div>
         </div>
+
+        {academy.academyRanking !== null && academy.academyRanking !== undefined && (
+          <div className="bg-[#152018] border border-[#1E3320] rounded-xl p-5 mb-4">
+            <h3 className="text-white font-bold mb-3 flex items-center gap-2">
+              <Zap className="w-4 h-4 text-[#FF6B1A]" /> Academy Ranking
+            </h3>
+            <div className="flex items-center gap-4">
+              <div className="text-4xl font-black text-[#FF6B1A]">
+                {Math.round(academy.academyRanking)}
+                <span className="text-lg text-[#8B949E] font-normal">/100</span>
+              </div>
+              <div className="flex-1">
+                <div className="h-2 bg-[#1E3320] rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#FF6B1A] rounded-full"
+                    style={{ width: `${academy.academyRanking}%` }}
+                  />
+                </div>
+                <p className="text-[#8B949E] text-xs mt-1">
+                  Based on player development, coaching quality and outcomes
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {profile?.bio && (
           <div className="bg-[#152018] border border-[#1E3320] rounded-xl p-5 mb-4">

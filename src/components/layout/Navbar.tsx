@@ -66,6 +66,15 @@ export function Navbar() {
                 Leaderboard
               </Link>
             )}
+
+            {session && (
+              <Link
+                href="/academy-showcase"
+                className="text-sm text-muted-foreground hover:text-white transition-colors"
+              >
+                Academies
+              </Link>
+            )}
           </nav>
 
           {/* Desktop Auth */}
@@ -158,6 +167,16 @@ export function Navbar() {
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Leaderboard
+                </Link>
+              )}
+
+              {session && (
+                <Link
+                  href="/academy-showcase"
+                  className="text-xl font-medium text-foreground hover:text-accent transition-colors"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Academies
                 </Link>
               )}
             </nav>

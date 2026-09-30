@@ -2,10 +2,13 @@ import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import BackButton from "@/components/ui/BackButton";
-import AdminVerifyButton from "./AdminVerifyButton";
+import AdminUserVerifyButton from "./AdminUserVerifyButton";
 import IdProofModal from "@/components/ui/IdProofModal";
 import IQScore from "@/components/ui/IQScore";
-import { ShieldCheck, Calendar, MapPin, Briefcase, Phone, Mail, CreditCard } from "lucide-react";
+import {
+  ShieldCheck, Calendar, MapPin, Briefcase,
+  Phone, Mail, CreditCard, BarChart2, Video
+} from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -27,12 +30,7 @@ export default async function AdminUserDetailPage({
       profile: true,
       coachProfile: true,
       stats: { orderBy: { date: "desc" }, take: 5 },
-      _count: {
-        select: {
-          stats: true,
-          clips: true,
-        }
-      }
+      _count: { select: { stats: true, clips: true } }
     }
   });
 
@@ -60,8 +58,8 @@ export default async function AdminUserDetailPage({
     <div className="space-y-6 max-w-4xl">
       <BackButton href="/admin/users" />
 
-      {/* Header */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-6 flex items-center gap-5">
+      {/* Header card */}
+      <div className="bg-white/5 border border-white/10 rounded-2xl p-6 flex flex-col md:flex-row items-start gap-5">
         <div className="w-20 h-20 rounded-full bg-white/10 overflow-hidden flex items-center justify-center text-2xl font-bold text-white flex-shrink-0">
           {user.image
             ? <img src={user.image} className="w-full h-full object-cover" alt="" />
@@ -71,7 +69,7 @@ export default async function AdminUserDetailPage({
         <div className="flex-1">
           <div className="flex items-center gap-3 flex-wrap mb-2">
             <h1 className="text-2xl font-bold text-white">{user.name || "No name"}</h1>
-            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${roleColors[user.role || ""] || "bg-white/10 text-white/60"}`}>
+            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${roleColors[user.role || ""] || "bg-white/10 text-white"}`}>
               {user.role || "No role"}
             </span>
             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[user.accountStatus] || "bg-white/10 text-white/40"}`}>
@@ -80,107 +78,96 @@ export default async function AdminUserDetailPage({
           </div>
           <div className="flex flex-wrap gap-3 text-sm text-white/60">
             <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {user.email}</span>
-            {user.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> {user.phone}</span>}
-            <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> Joined {new Date(user.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</span>
+            {user.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" /> +{user.phone}</span>}
+            <span className="flex items-center gap-1">
+              <Calendar className="w-3 h-3" />
+              Joined {new Date(user.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+            </span>
           </div>
+          {user.organization && (
+            <p className="text-white/50 text-sm mt-1 flex items-center gap-1">
+              <Briefcase className="w-3 h-3" /> {user.organization} — {user.jobTitle}
+            </p>
+          )}
+          {(profile?.city || profile?.state) && (
+            <p className="text-white/50 text-sm mt-0.5 flex items-center gap-1">
+              <MapPin className="w-3 h-3" /> {[profile.city, profile.state].filter(Boolean).join(", ")}
+            </p>
+          )}
         </div>
-
-        {/* IQ Score for players */}
-        {user.role === "PLAYER" && user.trovIqScore && (
+        {user.role === "PLAYER" && user.trovIqScore !== null && user.trovIqScore !== undefined && (
           <div className="flex-shrink-0">
-            <IQScore score={user.trovIqScore} size="md" />
+            <IQScore
+              score={user.trovIqScore}
+              isProvisional={user.trovIqIsProvisional}
+              size="md"
+            />
+          </div>
+        )}
+        {user.role === "COACH" && user.coachRating !== null && user.coachRating !== undefined && (
+          <div className="flex-shrink-0 text-center">
+            <p className="text-3xl font-black text-[#FF6B1A]">{user.coachRating.toFixed(1)}</p>
+            <p className="text-white/40 text-xs">Coach Rating</p>
+          </div>
+        )}
+        {user.role === "ACADEMY" && user.academyRanking !== null && user.academyRanking !== undefined && (
+          <div className="flex-shrink-0 text-center">
+            <p className="text-3xl font-black text-[#FF6B1A]">{Math.round(user.academyRanking)}</p>
+            <p className="text-white/40 text-xs">Academy Score</p>
           </div>
         )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Profile Details */}
+        {/* Subscription */}
         <div className="bg-white/5 border border-white/10 rounded-xl p-5 space-y-3">
-          <h2 className="text-white font-bold">Profile Details</h2>
-          {profile?.city && (
-            <div className="flex items-center gap-2 text-sm">
-              <MapPin className="w-4 h-4 text-white/40" />
-              <span className="text-white/60">{profile.city}, {profile.state}</span>
-            </div>
+          <h2 className="text-white font-bold flex items-center gap-2">
+            <CreditCard className="w-4 h-4 text-white/40" /> Subscription
+          </h2>
+          <div className="flex items-center gap-2">
+            <span className={`text-sm font-bold px-2 py-0.5 rounded-full ${
+              user.subscriptionTier === "PRO"
+                ? "bg-[#FF6B1A]/20 text-[#FF6B1A]"
+                : "bg-white/10 text-white/60"
+            }`}>
+              {user.subscriptionTier || "FREE"}
+            </span>
+            {user.subscriptionStatus && (
+              <span className="text-white/40 text-xs">{user.subscriptionStatus}</span>
+            )}
+          </div>
+          {user.subscriptionTier === "PRO" && user.subscriptionExpiresAt && (
+            <p className="text-white/40 text-xs">
+              Expires: {new Date(user.subscriptionExpiresAt).toLocaleDateString("en-IN")}
+            </p>
           )}
-          {user.organization && (
-            <div className="flex items-center gap-2 text-sm">
-              <Briefcase className="w-4 h-4 text-white/40" />
-              <span className="text-white/60">{user.organization} — {user.jobTitle}</span>
-            </div>
-          )}
-          {user.role === "PLAYER" && profile?.playerRole && (
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-white/40 text-xs">Role:</span>
-              <span className="text-white capitalize">{profile.playerRole.replace("_", " ").toLowerCase()}</span>
-            </div>
-          )}
-          {user.role === "PLAYER" && (
-            <div className="flex gap-4 text-sm">
-              <div>
-                <p className="text-white/40 text-xs">Matches</p>
-                <p className="text-white font-bold">{user._count.stats}</p>
-              </div>
-              <div>
-                <p className="text-white/40 text-xs">Clips</p>
-                <p className="text-white font-bold">{user._count.clips}</p>
-              </div>
-              <div>
-                <p className="text-white/40 text-xs">Academy Verified</p>
-                <p className={profile?.academyVerified ? "text-[#22C55E] font-bold" : "text-white/40"}>
-                  {profile?.academyVerified ? "Yes" : "No"}
-                </p>
-              </div>
-            </div>
-          )}
-          {user.role === "COACH" && coachProfile?.specialization && (
-            <div className="text-sm">
-              <p className="text-white/40 text-xs">Specialization</p>
-              <p className="text-white">{coachProfile.specialization}</p>
-            </div>
+          {user.subscriptionPeriod && (
+            <p className="text-white/40 text-xs capitalize">{user.subscriptionPeriod} billing</p>
           )}
         </div>
 
-        {/* Subscription & Verification */}
+        {/* Verification */}
         <div className="bg-white/5 border border-white/10 rounded-xl p-5 space-y-3">
-          <h2 className="text-white font-bold">Subscription & Verification</h2>
+          <h2 className="text-white font-bold flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-white/40" /> Verification
+          </h2>
           <div className="flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-white/40" />
-            <span className={`text-sm font-bold ${user.subscriptionTier === "PRO" ? "text-[#FF6B1A]" : "text-white/60"}`}>
-              {user.subscriptionTier || "FREE"}
-            </span>
-            {user.subscriptionTier === "PRO" && user.subscriptionExpiresAt && (
-              <span className="text-xs text-white/40">
-                expires {new Date(user.subscriptionExpiresAt).toLocaleDateString("en-IN")}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-white/40" />
-            <span className="text-sm text-white/60">
-              Trovr Verified: {" "}
-              <span className={profile?.isVerified ? "text-[#22C55E] font-bold" : "text-white/40"}>
-                {profile?.isVerified ? "Yes" : "No"}
-              </span>
+            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+              profile?.isVerified
+                ? "bg-[#22C55E]/20 text-[#22C55E]"
+                : "bg-white/10 text-white/40"
+            }`}>
+              {profile?.isVerified ? "✓ Trovr Verified" : "Not Verified"}
             </span>
           </div>
-
-          {/* ID Proof */}
           {(user.idProofUrl || profile?.idProof || coachProfile?.idProof) && (
-            <div className="pt-2">
-              <IdProofModal
-                url={user.idProofUrl || profile?.idProof || coachProfile?.idProof || ""}
-                label="View Verification Document"
-              />
-            </div>
+            <IdProofModal
+              url={user.idProofUrl || profile?.idProof || coachProfile?.idProof || ""}
+              label="View Verification Document"
+            />
           )}
-
-          {/* Admin Verify / Unverify Button */}
           <div className="pt-2 border-t border-white/10">
-            <p className="text-white/40 text-xs mb-2">
-              Only Pro subscribers can receive the Trovr Verified badge.
-            </p>
-            <AdminVerifyButton
+            <AdminUserVerifyButton
               userId={user.id}
               isVerified={profile?.isVerified || false}
               isPro={user.subscriptionTier === "PRO"}
@@ -190,28 +177,58 @@ export default async function AdminUserDetailPage({
         </div>
       </div>
 
-      {/* Recent stats for players */}
-      {user.role === "PLAYER" && user.stats.length > 0 && (
+      {/* Player-specific stats */}
+      {user.role === "PLAYER" && (
         <div className="bg-white/5 border border-white/10 rounded-xl p-5">
-          <h2 className="text-white font-bold mb-4">Recent Matches</h2>
-          <div className="space-y-2">
-            {user.stats.map(stat => (
-              <div key={stat.id} className="flex items-center gap-3 text-sm text-white/60">
-                <span className="text-white/40 text-xs w-24 flex-shrink-0">
-                  {new Date(stat.date).toLocaleDateString("en-IN")}
-                </span>
-                <span className="text-white flex-1">vs {stat.opponent}</span>
-                <span className="text-[#FF6B1A] text-xs">{stat.matchType}</span>
-                {stat.runsScored !== null && <span>{stat.runsScored} runs</span>}
-                {stat.wickets !== null && <span>{stat.wickets} wkts</span>}
-                {stat.scorecardVerified && (
-                  <span className="text-[#22C55E] text-xs flex items-center gap-0.5">
-                    <ShieldCheck className="w-3 h-3" /> Verified
-                  </span>
-                )}
-              </div>
-            ))}
+          <h2 className="text-white font-bold mb-4 flex items-center gap-2">
+            <BarChart2 className="w-4 h-4 text-white/40" /> Activity
+          </h2>
+          <div className="grid grid-cols-3 gap-4 mb-4 text-center">
+            <div>
+              <p className="text-2xl font-black text-white">{user._count.stats}</p>
+              <p className="text-white/40 text-xs">Matches</p>
+            </div>
+            <div>
+              <p className="text-2xl font-black text-white">{user._count.clips}</p>
+              <p className="text-white/40 text-xs">Clips</p>
+            </div>
+            <div>
+              <p className="text-2xl font-black text-white">
+                {user.stats.filter(s => s.scorecardVerified).length}
+              </p>
+              <p className="text-white/40 text-xs">Verified</p>
+            </div>
           </div>
+          {user.stats.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-white/40 text-xs uppercase tracking-wider">Recent Matches</p>
+              {user.stats.map(stat => (
+                <div key={stat.id} className="flex items-center gap-3 text-sm text-white/60 py-1 border-b border-white/5">
+                  <span className="text-white/30 text-xs w-20 flex-shrink-0">
+                    {new Date(stat.date).toLocaleDateString("en-IN")}
+                  </span>
+                  <span className="text-white flex-1">vs {stat.opponent}</span>
+                  <span className="text-[#FF6B1A] text-xs">{stat.matchType}</span>
+                  {stat.runsScored !== null && <span>{stat.runsScored}r</span>}
+                  {stat.wickets !== null && <span>{stat.wickets}w</span>}
+                  {stat.scorecardVerified && (
+                    <ShieldCheck className="w-3 h-3 text-[#22C55E] flex-shrink-0" />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Coach-specific */}
+      {user.role === "COACH" && coachProfile?.specialization && (
+        <div className="bg-white/5 border border-white/10 rounded-xl p-5">
+          <h2 className="text-white font-bold mb-3">Coach Details</h2>
+          <p className="text-white/60 text-sm">Specialization: <span className="text-white">{coachProfile.specialization}</span></p>
+          {coachProfile.yearsOfExp && (
+            <p className="text-white/60 text-sm mt-1">Experience: <span className="text-white">{coachProfile.yearsOfExp} years</span></p>
+          )}
         </div>
       )}
     </div>

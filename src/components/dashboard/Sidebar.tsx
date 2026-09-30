@@ -82,6 +82,11 @@ export function Sidebar() {
         icon: <Trophy className="w-5 h-5" />,
       },
       {
+        name: "Academies",
+        href: "/academy-showcase",
+        icon: <Building className="w-5 h-5" />,
+      },
+      {
         name: "Settings",
         href: "/settings",
         icon: <Settings className="w-5 h-5" />,
@@ -114,6 +119,11 @@ export function Sidebar() {
         name: "Leaderboard",
         href: "/leaderboard",
         icon: <Trophy className="w-5 h-5" />,
+      },
+      {
+        name: "Academies",
+        href: "/academy-showcase",
+        icon: <Building className="w-5 h-5" />,
       },
       {
         name: "Settings",
@@ -165,6 +175,11 @@ export function Sidebar() {
         icon: <Trophy className="w-5 h-5" />,
       },
       {
+        name: "Academies",
+        href: "/academy-showcase",
+        icon: <Building className="w-5 h-5" />,
+      },
+      {
         name: "Settings",
         href: "/settings",
         icon: <Settings className="w-5 h-5" />,
@@ -207,6 +222,11 @@ export function Sidebar() {
         name: "Leaderboard",
         href: "/leaderboard",
         icon: <Trophy className="w-5 h-5" />,
+      },
+      {
+        name: "Academies",
+        href: "/academy-showcase",
+        icon: <Building className="w-5 h-5" />,
       },
       {
         name: "Settings",

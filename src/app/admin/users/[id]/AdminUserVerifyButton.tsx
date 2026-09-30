@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { Loader2, ShieldCheck, ShieldOff } from "lucide-react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 
-export default function AdminVerifyButton({
+export default function AdminUserVerifyButton({
   userId,
   isVerified,
   isPro,
@@ -21,18 +20,9 @@ export default function AdminVerifyButton({
 
   if (!isPro) {
     return (
-      <div className="space-y-2">
-        <p className="text-yellow-400 text-xs">
-          User is on Free plan — cannot receive Trovr Verified badge.
-        </p>
-        <Link
-          href="/pricing"
-          className="text-xs text-[#FF6B1A] hover:underline"
-          target="_blank"
-        >
-          View pricing →
-        </Link>
-      </div>
+      <p className="text-yellow-400 text-xs">
+        User is on Free plan — Pro subscription required for Trovr Verified badge.
+      </p>
     );
   }
 

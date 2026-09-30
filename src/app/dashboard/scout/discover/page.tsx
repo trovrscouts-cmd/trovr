@@ -12,6 +12,7 @@ import {
   Eye,
   Mail,
   ShieldCheck,
+  ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
 import ShortlistButton from "./ShortlistButton";
@@ -66,9 +67,37 @@ export default async function ScoutDiscoverPage({
   const [players, shortlistedPlayerIds] = await Promise.all([
     prisma.user.findMany({
       where: whereClause,
-      include: {
-        profile: true,
-        stats: true,
+      select: {
+        id: true,
+        name: true,
+        image: true,
+        trovIqScore: true,
+        trovIqIsProvisional: true,
+        role: true,
+        profile: {
+          select: {
+            playerRole: true,
+            battingStyle: true,
+            bowlingStyle: true,
+            bowlingSpeedKmh: true,
+            state: true,
+            city: true,
+            dob: true,
+            isVerified: true,
+            academyVerified: true,
+            coverPhoto: true,
+            boostedUntil: true,
+          },
+        },
+        stats: {
+          select: {
+            runsScored: true,
+            wickets: true,
+            scorecardVerified: true,
+            matchType: true,
+            matchLevel: true,
+          },
+        },
       },
       take: 50,
     }),
@@ -254,12 +283,13 @@ export default async function ScoutDiscoverPage({
           const isShortlisted = !!shortlistStatus;
 
           return (
-            <Card
+            <div
               key={player.id}
-              className="overflow-hidden relative group hover:border-accent transition-colors"
+              className="group relative bg-[#152018] border border-[#1E3320] rounded-2xl overflow-hidden hover:border-[#FF6B1A]/50 transition-all duration-200 hover:shadow-lg hover:shadow-[#FF6B1A]/5 flex flex-col"
             >
+              {/* Shortlist status badge */}
               {isShortlisted && (
-                <div className="absolute top-2 right-2 bg-[#FF6B1A] text-white text-[10px] font-bold px-2 py-0.5 rounded-full z-10">
+                <div className="absolute top-3 left-3 z-20 px-2 py-0.5 bg-[#FF6B1A] text-white text-[10px] font-bold rounded-full">
                   {shortlistStatus === "SAVED"
                     ? "Saved"
                     : shortlistStatus === "CONTACTED"
@@ -272,80 +302,124 @@ export default async function ScoutDiscoverPage({
                 </div>
               )}
 
-              <div className="h-24 bg-muted relative">
+              {/* Cover + Avatar */}
+              <div className="relative h-20 flex-shrink-0">
                 {profile?.coverPhoto ? (
                   <img
                     src={profile.coverPhoto}
-                    alt="Cover"
-                    className="w-full h-full object-cover opacity-50"
+                    alt=""
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full bg-gradient-to-r from-primary/50 to-accent/50"></div>
+                  <div className="w-full h-full bg-gradient-to-br from-[#1A5C38] to-[#0D1F0F]" />
                 )}
 
-                <div className="absolute -bottom-8 left-4 w-16 h-16 rounded-full border-2 border-background bg-card overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#152018] via-transparent to-transparent" />
+
+                {/* Avatar */}
+                <div className="absolute -bottom-6 left-4 w-14 h-14 rounded-xl border-2 border-[#152018] bg-[#0D1F0F] overflow-hidden flex-shrink-0">
                   {player.image ? (
                     <img
                       src={player.image}
-                      alt={player.name || "Player"}
+                      alt={player.name || ""}
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xl font-bold text-muted-foreground">
+                    <div className="w-full h-full flex items-center justify-center text-lg font-black text-[#FF6B1A]">
                       {player.name?.charAt(0) || "P"}
                     </div>
                   )}
                 </div>
+
+                {/* IQ Score top-right */}
+                {player.trovIqScore && (
+                  <div className="absolute bottom-2 right-3">
+                    <IQScore
+                      score={player.trovIqScore}
+                      size="xs"
+                      showLabel={false}
+                      isProvisional={player.trovIqIsProvisional}
+                    />
+                  </div>
+                )}
               </div>
 
-              <CardContent className="pt-10 pb-4 px-4 space-y-4">
+              {/* Content */}
+              <div className="pt-8 pb-4 px-4 flex flex-col gap-3 flex-1">
+                {/* Name + badges */}
                 <div>
-                  <h3 className="font-bold text-lg text-white truncate">
-                    {player.name}
-                  </h3>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-bold text-white text-base leading-tight truncate">
+                      {player.name}
+                    </h3>
 
-                  <VerifiedBadges
-                    isVerified={profile?.isVerified}
-                    academyVerified={profile?.academyVerified}
-                    role="PLAYER"
-                  />
+                    <ShortlistButton
+                      playerId={player.id}
+                      isShortlisted={isShortlisted}
+                      isLimitReached={
+                        isAtShortlistLimit && !isShortlisted
+                      }
+                    />
+                  </div>
 
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-                    <span className="flex items-center gap-1 capitalize">
-                      <Activity className="w-3 h-3" />
+                  <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                    <VerifiedBadges
+                      isVerified={profile?.isVerified}
+                      academyVerified={profile?.academyVerified}
+                      role="PLAYER"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-3 mt-1.5 text-xs text-[#8B949E]">
+                    <span className="capitalize flex items-center gap-1">
+                      <Activity className="w-3 h-3 flex-shrink-0" />
                       {profile?.playerRole?.replace("_", " ").toLowerCase() ||
                         "Player"}
                     </span>
 
-                    <span>•</span>
-
-                    <span className="flex items-center gap-1 truncate">
-                      <MapPin className="w-3 h-3" />
-                      {profile?.state || "Unknown"}
-                    </span>
+                    {(profile?.city || profile?.state) && (
+                      <span className="flex items-center gap-1 truncate">
+                        <MapPin className="w-3 h-3 flex-shrink-0" />
+                        {profile?.city || profile?.state}
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 py-3 border-y border-border/50 text-center">
-                  <div>
-                    <p className="text-xs text-muted-foreground">Matches</p>
-                    <p className="font-semibold text-white">{matchCount}</p>
+                {/* Stats row */}
+                <div className="grid grid-cols-3 gap-1.5 text-center">
+                  <div className="bg-[#0D1F0F] rounded-lg py-2 px-1">
+                    <p className="text-white font-black text-base">
+                      {matchCount}
+                    </p>
+                    <p className="text-[#8B949E] text-[9px] uppercase tracking-wide">
+                      Matches
+                    </p>
                   </div>
 
-                  <div>
-                    <p className="text-xs text-muted-foreground">Runs</p>
-                    <p className="font-semibold text-white">{totalRuns}</p>
+                  <div className="bg-[#0D1F0F] rounded-lg py-2 px-1">
+                    <p className="text-white font-black text-base">
+                      {totalRuns}
+                    </p>
+                    <p className="text-[#8B949E] text-[9px] uppercase tracking-wide">
+                      Runs
+                    </p>
                   </div>
 
-                  <div>
-                    <p className="text-xs text-muted-foreground">Wickets</p>
-                    <p className="font-semibold text-white">{totalWickets}</p>
+                  <div className="bg-[#0D1F0F] rounded-lg py-2 px-1">
+                    <p className="text-white font-black text-base">
+                      {totalWickets}
+                    </p>
+                    <p className="text-[#8B949E] text-[9px] uppercase tracking-wide">
+                      Wickets
+                    </p>
                   </div>
                 </div>
 
+                {/* IQ Score label if no score on cover */}
                 {player.trovIqScore && (
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-[#8B949E]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#8B949E] text-xs">
                       Trovr IQ
                     </span>
 
@@ -353,41 +427,34 @@ export default async function ScoutDiscoverPage({
                       score={player.trovIqScore}
                       size="xs"
                       showLabel={true}
+                      isProvisional={player.trovIqIsProvisional}
                     />
                   </div>
                 )}
 
-                <div className="flex items-center gap-2 pt-2">
-                  <Link href={`/player/${player.id}`} className="flex-1">
-                    <Button
-                      variant="secondary"
-                      className="w-full gap-2 text-xs"
-                    >
-                      <Eye className="w-3 h-3" /> View Profile
-                    </Button>
-                  </Link>
+                {/* Verified match count */}
+                {stats.filter((s: any) => s.scorecardVerified).length > 0 && (
+                  <div className="flex items-center gap-1 text-[10px] text-[#22C55E]">
+                    <ShieldCheck className="w-3 h-3" />
+                    {stats.filter((s: any) => s.scorecardVerified).length}{" "}
+                    verified{" "}
+                    {stats.filter((s: any) => s.scorecardVerified).length ===
+                    1
+                      ? "match"
+                      : "matches"}
+                  </div>
+                )}
 
-                  <Link
-                    href={`/dashboard/scout/inbox?startWith=${player.id}`}
-                  >
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="border-border hover:border-[#FF6B1A] hover:text-[#FF6B1A]"
-                      title="Message"
-                    >
-                      <Mail className="w-4 h-4" />
-                    </Button>
-                  </Link>
-
-                  <ShortlistButton
-                    playerId={player.id}
-                    isShortlisted={isShortlisted}
-                    isLimitReached={isAtShortlistLimit && !isShortlisted}
-                  />
-                </div>
-              </CardContent>
-            </Card>
+                {/* View Profile button */}
+                <Link
+                  href={`/player/${player.id}`}
+                  className="mt-auto w-full py-2.5 bg-[#0D1F0F] hover:bg-[#FF6B1A]/10 border border-[#1E3320] hover:border-[#FF6B1A]/40 text-[#8B949E] hover:text-[#FF6B1A] text-sm font-medium rounded-xl text-center transition-all flex items-center justify-center gap-1.5"
+                >
+                  View Profile{" "}
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
           );
         })}
 

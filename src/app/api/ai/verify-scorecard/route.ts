@@ -2,8 +2,6 @@ import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-
 export async function POST(req: Request) {
   try {
     const session = await auth();
@@ -12,6 +10,8 @@ export async function POST(req: Request) {
     if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json({ verified: false, reason: "AI verification is not configured." });
     }
+
+    const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
     const { scorecardUrls, playerName, stats } = await req.json();
     const urls: string[] = scorecardUrls || [];

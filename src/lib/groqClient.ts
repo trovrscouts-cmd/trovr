@@ -1,14 +1,20 @@
 import Groq from "groq-sdk";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY!,
-});
-
 export async function callGroq(
   prompt: string,
   systemPrompt: string = "You are a helpful cricket analytics assistant.",
   maxTokens: number = 1000
 ): Promise<string | null> {
+  // Create client inside function — not at module level
+  // This prevents crash if env var is missing at build time
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    console.error("GROQ_API_KEY is not set");
+    return null;
+  }
+
+  const groq = new Groq({ apiKey });
+
   try {
     const completion = await groq.chat.completions.create({
       messages: [

@@ -67,10 +67,17 @@ export default function ScoutChatClient({
       });
 
       const data = await res.json();
-      setMessages(prev => [...prev, {
-        role: "assistant",
-        content: data.reply || "Sorry, I couldn't process that. Please try again."
-      }]);
+      if (!res.ok) {
+        setMessages(prev => [...prev, {
+          role: "assistant",
+          content: `Error: ${data.error || "Could not process request."} ${data.debug ? `(Debug: ${data.debug})` : ""}`
+        }]);
+      } else {
+        setMessages(prev => [...prev, {
+          role: "assistant",
+          content: data.reply || "Sorry, I couldn't process that. Please try again."
+        }]);
+      }
     } catch {
       setMessages(prev => [...prev, {
         role: "assistant",

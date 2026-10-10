@@ -4,5 +4,10 @@
       "path": "/api/cron/update-iq",
       "schedule": "0 2 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "src/app/api/ai/**": {
+      "maxDuration": 30
+    }
+  }
 }

@@ -35,7 +35,9 @@ export async function callGroq(
     }
 
     const data = await response.json();
-    return data.choices?.[0]?.message?.content || null;
+    const message = data.choices?.[0]?.message;
+    // Some models return content in reasoning field
+    return message?.content || message?.reasoning || null;
 
   } catch (error: any) {
     console.error("Groq fetch error:", error?.message || error);

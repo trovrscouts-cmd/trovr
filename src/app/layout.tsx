@@ -1,45 +1,75 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/sonner";
-import { SessionProvider } from "next-auth/react";
+import { Bebas_Neue, Plus_Jakarta_Sans, DM_Mono } from "next/font/google";
 import "./globals.css";
+import { SessionProvider } from "next-auth/react";
+import { auth } from "@/auth";
 
-const inter = Inter({
-  variable: "--font-inter",
+const bebasNeue = Bebas_Neue({
+  weight: "400",
   subsets: ["latin"],
+  variable: "--font-heading",
+  display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const plusJakarta = Plus_Jakarta_Sans({
+  weight: ["300", "400", "500", "600", "700", "800"],
   subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const dmMono = DM_Mono({
+  weight: ["400", "500"],
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Trovr | Find your game. Get found.",
-  description: "India's talent discovery platform for cricket.",
+  title: "Trovr — Find Your Game. Get Found.",
+  description:
+    "India's cricket talent discovery platform. AI-verified stats, collectible player cards, and direct connections between players, scouts, coaches, and academies.",
+  keywords: [
+    "cricket talent",
+    "cricket scout",
+    "cricket academy India",
+    "cricket player profile",
+    "Indian cricket",
+    "cricket stats",
+    "trovr",
+  ],
+  openGraph: {
+    title: "Trovr — Find Your Game. Get Found.",
+    description: "India's cricket talent discovery platform.",
+    url: "https://www.trovr.in",
+    siteName: "Trovr",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Trovr — Find Your Game. Get Found.",
+    description: "India's cricket talent discovery platform.",
+  },
+  metadataBase: new URL("https://www.trovr.in"),
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
+  const session = await auth();
+
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased dark`}
+      className={`${bebasNeue.variable} ${plusJakarta.variable} ${dmMono.variable} dark`}
+      suppressHydrationWarning
     >
-      <head>
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-full flex flex-col font-sans bg-background text-foreground overflow-x-hidden">
-        <SessionProvider>
-          <TooltipProvider>{children}</TooltipProvider>
-          <Toaster position="top-center" richColors />
+      <body className="font-body antialiased min-h-screen">
+        <SessionProvider session={session}>
+          {children}
         </SessionProvider>
       </body>
     </html>

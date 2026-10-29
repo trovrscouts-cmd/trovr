@@ -1,250 +1,227 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Play, Zap, Shield, Users, Trophy } from "lucide-react";
+import { ArrowRight, Zap, ShieldCheck, Trophy, Users } from "lucide-react";
 
 const ROLES = [
-  { label: "Cricketers", color: "#22C55E", href: "/for-players" },
-  { label: "Scouts", color: "#378ADD", href: "/for-scouts" },
-  { label: "Academies", color: "#F5C842", href: "/for-academies" },
-  { label: "Coaches", color: "#FF6B1A", href: "/auth/signup" },
+  { label: "Cricketers", color: "var(--jade-400)",    href: "/for-players" },
+  { label: "Scouts",     color: "var(--role-scout)",  href: "/for-scouts" },
+  { label: "Academies",  color: "var(--gold-400)",    href: "/for-academies" },
+  { label: "Coaches",    color: "var(--saffron-400)", href: "/auth/signup" },
 ];
 
-const STATS = [
-  { icon: <Users className="w-4 h-4" />, value: "Built for", label: "Indian Cricket" },
-  { icon: <Shield className="w-4 h-4" />, value: "AI-Verified", label: "Scorecards" },
-  { icon: <Zap className="w-4 h-4" />, value: "Real-time", label: "IQ Scores" },
-  { icon: <Trophy className="w-4 h-4" />, value: "Live", label: "Leaderboard" },
+const PILLS = [
+  { icon: <ShieldCheck className="w-3 h-3" />, text: "AI-Verified Scorecards" },
+  { icon: <Zap className="w-3 h-3" />,         text: "Live IQ Score" },
+  { icon: <Trophy className="w-3 h-3" />,       text: "India Leaderboard" },
+  { icon: <Users className="w-3 h-3" />,        text: "Verified Scouts" },
 ];
 
 export function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [roleIndex, setRoleIndex] = useState(0);
+  const ref = useRef<HTMLElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [roleIdx, setRoleIdx] = useState(0);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"],
-  });
-
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
-  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const bgY    = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
+  const textY  = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
+  const fadeOp = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
 
   useEffect(() => {
     setMounted(true);
-    const interval = setInterval(() => {
-      setRoleIndex((i) => (i + 1) % ROLES.length);
-    }, 2200);
-    return () => clearInterval(interval);
+    const t = setInterval(() => setRoleIdx((i) => (i + 1) % ROLES.length), 2400);
+    return () => clearInterval(t);
   }, []);
 
-  const currentRole = ROLES[roleIndex];
+  const role = ROLES[roleIdx];
 
   return (
     <section
-      ref={containerRef}
+      ref={ref}
       className="relative min-h-screen w-full overflow-hidden flex items-center justify-center"
     >
-      {/* Background layers */}
+      {/* ── Background ── */}
       <motion.div
         style={mounted ? { y: bgY } : {}}
         className="absolute inset-0 z-0"
       >
-        {/* Deep green base */}
-        <div className="absolute inset-0 bg-[#050D07]" />
+        {/* Base */}
+        <div className="absolute inset-0" style={{ background: "var(--bg-void)" }} />
 
-        {/* Cricket pitch lines */}
-        <div className="absolute inset-0 opacity-[0.04]"
+        {/* Cricket grid */}
+        <div
+          className="absolute inset-0 opacity-[0.022]"
           style={{
-            backgroundImage: `
-              linear-gradient(90deg, #ffffff 1px, transparent 1px),
-              linear-gradient(0deg, #ffffff 1px, transparent 1px)
-            `,
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
             backgroundSize: "80px 80px",
           }}
         />
 
-        {/* Radial glow — pitch */}
-        <div className="absolute inset-0"
-          style={{
-            background: "radial-gradient(ellipse 80% 60% at 50% 60%, rgba(26,92,56,0.35) 0%, transparent 70%)"
-          }}
+        {/* Centre glow — pitch */}
+        <div
+          className="absolute inset-0"
+          style={{ background: "radial-gradient(ellipse 70% 55% at 50% 65%, rgba(13,160,80,0.07) 0%, transparent 70%)" }}
         />
 
-        {/* Orange accent glow top right */}
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] opacity-20"
-          style={{
-            background: "radial-gradient(circle at 80% 10%, rgba(255,107,26,0.6) 0%, transparent 60%)"
-          }}
+        {/* Saffron top-right accent */}
+        <div
+          className="absolute top-0 right-0 w-[700px] h-[700px] opacity-[0.12]"
+          style={{ background: "radial-gradient(circle at 85% 5%, var(--saffron-500) 0%, transparent 55%)" }}
         />
 
-        {/* Animated cricket ball */}
+        {/* Cricket ball graphic */}
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.06 }}
-          transition={{ duration: 2 }}
-          className="absolute right-[8%] top-[20%] w-72 h-72 rounded-full border-[20px] border-[#FF6B1A]"
-        />
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.03 }}
-          transition={{ duration: 2, delay: 0.3 }}
-          className="absolute right-[8%] top-[20%] w-72 h-72 rounded-full"
-          style={{
-            background: "radial-gradient(circle at 40% 40%, rgba(255,107,26,0.4) 0%, transparent 70%)"
-          }}
-        />
-        {/* Seam lines on ball */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.04 }}
-          transition={{ duration: 2, delay: 0.6 }}
-          className="absolute right-[8%] top-[20%] w-72 h-72"
-          style={{
-            borderRadius: "50%",
-            overflow: "hidden",
-          }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 2.5 }}
+          className="absolute right-[6%] top-[18%] hidden lg:block"
         >
-          <svg viewBox="0 0 100 100" className="w-full h-full">
-            <path d="M 20 50 Q 35 20 50 50 Q 65 80 80 50" stroke="rgba(255,107,26,0.3)" strokeWidth="2" fill="none" />
-            <path d="M 20 50 Q 35 80 50 50 Q 65 20 80 50" stroke="rgba(255,107,26,0.3)" strokeWidth="2" fill="none" />
-          </svg>
+          <div className="relative w-80 h-80">
+            {/* Ball outline */}
+            <div
+              className="absolute inset-0 rounded-full border-[18px] border-[var(--saffron-700)] opacity-10"
+            />
+            {/* Inner glow */}
+            <div
+              className="absolute inset-8 rounded-full opacity-[0.05]"
+              style={{ background: "radial-gradient(circle, var(--saffron-400) 0%, transparent 70%)" }}
+            />
+            {/* Seam SVG */}
+            <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full opacity-[0.07]">
+              <path d="M18 50 Q33 18 50 50 Q67 82 82 50" stroke="var(--saffron-500)" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              <path d="M18 50 Q33 82 50 50 Q67 18 82 50" stroke="var(--saffron-500)" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            </svg>
+          </div>
         </motion.div>
 
-        {/* Bottom vignette */}
-        <div className="absolute bottom-0 left-0 right-0 h-48"
-          style={{ background: "linear-gradient(to top, #050D07 0%, transparent 100%)" }}
+        {/* Bottom fade */}
+        <div
+          className="absolute bottom-0 left-0 right-0 h-56"
+          style={{ background: "linear-gradient(to top, var(--bg-void) 0%, transparent 100%)" }}
         />
       </motion.div>
 
-      {/* Floating stat pills */}
+      {/* ── Floating pills (desktop) ── */}
       {mounted && (
         <>
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 1.8, duration: 0.6 }}
-            className="absolute left-[4%] top-[35%] hidden lg:flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm"
-          >
-            <div className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
-            <span className="text-white/60 text-xs font-medium">AI Verified Stats</span>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 2.0, duration: 0.6 }}
-            className="absolute right-[4%] top-[45%] hidden lg:flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm"
-          >
-            <Zap className="w-3 h-3 text-[#F5C842]" />
-            <span className="text-white/60 text-xs font-medium">Live IQ Score</span>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.2, duration: 0.6 }}
-            className="absolute left-[4%] bottom-[28%] hidden lg:flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm"
-          >
-            <Trophy className="w-3 h-3 text-[#FF6B1A]" />
-            <span className="text-white/60 text-xs font-medium">India Leaderboard</span>
-          </motion.div>
+          {[
+            { delay: 1.6, pos: "left-[3%] top-[38%]", pill: PILLS[0] },
+            { delay: 1.8, pos: "right-[3%] top-[44%]", pill: PILLS[1] },
+            { delay: 2.0, pos: "left-[3%] bottom-[30%]", pill: PILLS[2] },
+          ].map(({ delay, pos, pill }, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay, duration: 0.5 }}
+              className={`absolute ${pos} hidden xl:flex items-center gap-2 px-3 py-2 rounded-full glass border border-white/[0.08]`}
+            >
+              <span className="text-[var(--saffron-400)]">{pill.icon}</span>
+              <span className="text-[var(--text-tertiary)] text-xs font-medium font-mono">{pill.text}</span>
+            </motion.div>
+          ))}
         </>
       )}
 
-      {/* Main content */}
+      {/* ── Main content ── */}
       <motion.div
-        style={mounted ? { y: textY, opacity } : {}}
+        style={mounted ? { y: textY, opacity: fadeOp } : {}}
         className="relative z-10 text-center px-4 max-w-5xl mx-auto"
       >
-        {/* Pre-headline badge */}
+        {/* Badge */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FF6B1A]/15 border border-[#FF6B1A]/30 text-[#FF6B1A] text-sm font-semibold mb-8"
+          transition={{ duration: 0.5, delay: 0.15 }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-10"
+          style={{
+            background: "rgba(232,106,0,0.10)",
+            border: "1px solid rgba(232,106,0,0.22)",
+          }}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B1A] animate-pulse" />
-          India's Cricket Talent Platform
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--saffron-500)] animate-blink" />
+          <span className="text-[var(--saffron-400)] text-xs font-bold tracking-[0.12em] uppercase font-mono">
+            India's Cricket Talent Platform
+          </span>
         </motion.div>
 
-        {/* Main headline */}
-        <div className="overflow-hidden mb-4">
-          <motion.h1
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="font-heading text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[0.95] tracking-tight"
-          >
-            Find Your
-          </motion.h1>
-        </div>
-
-        <div className="overflow-hidden mb-6">
-          <motion.h1
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.8, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="font-heading text-5xl md:text-7xl lg:text-8xl font-black leading-[0.95] tracking-tight"
-            style={{ color: "#FF6B1A" }}
-          >
-            Game.
-          </motion.h1>
-        </div>
-
-        <div className="overflow-hidden mb-10">
-          <motion.h2
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.8, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="font-heading text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[0.95] tracking-tight"
-          >
-            Get{" "}
-            {mounted && (
-              <motion.span
-                key={roleIndex}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.4 }}
-                style={{ color: currentRole.color }}
+        {/* Headline — staggered reveal */}
+        {["FIND YOUR", "GAME.", "GET"].map((line, i) => (
+          <div key={i} className="overflow-hidden">
+            <motion.div
+              initial={{ y: "105%" }}
+              animate={{ y: "0%" }}
+              transition={{ duration: 0.85, delay: 0.3 + i * 0.14, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <h1
+                className="font-heading leading-[0.9] tracking-wide"
+                style={{
+                  fontSize: "clamp(3.5rem, 10vw, 8rem)",
+                  color: i === 1 ? "var(--saffron-500)" : "var(--text-primary)",
+                }}
               >
-                {currentRole.label}
-              </motion.span>
-            )}
-          </motion.h2>
-        </div>
+                {line === "GET" && mounted ? (
+                  <>
+                    GET{" "}
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={roleIdx}
+                        initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        exit={{ opacity: 0, y: -16, filter: "blur(8px)" }}
+                        transition={{ duration: 0.35 }}
+                        style={{ color: role.color }}
+                      >
+                        {role.label.toUpperCase()}
+                      </motion.span>
+                    </AnimatePresence>
+                  </>
+                ) : line}
+              </h1>
+            </motion.div>
+          </div>
+        ))}
 
         {/* Subheading */}
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.9 }}
-          className="text-lg md:text-xl text-white/50 max-w-xl mx-auto mb-10 leading-relaxed"
+          transition={{ duration: 0.6, delay: 0.85 }}
+          className="text-base md:text-lg max-w-lg mx-auto mt-8 mb-10 leading-relaxed"
+          style={{ color: "var(--text-tertiary)" }}
         >
           Trovr connects cricket talent across India with scouts, academies, and coaches — powered by AI-verified stats and real performance data.
         </motion.p>
 
         {/* CTAs */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1.0 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
+          transition={{ duration: 0.5, delay: 1.0 }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14"
         >
           <Link
             href="/auth/signup"
-            className="group relative inline-flex items-center gap-2 px-8 py-4 bg-[#FF6B1A] hover:bg-[#FF6B1A]/90 text-white font-bold text-lg rounded-2xl transition-all duration-200 active:scale-[0.98] shadow-lg shadow-[#FF6B1A]/20"
+            className="group inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-base text-white transition-all duration-200 active:scale-[0.97]"
+            style={{
+              background: "var(--saffron-500)",
+              boxShadow: "0 4px 24px rgba(232,106,0,0.35)",
+            }}
           >
             Start for Free
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-150" />
           </Link>
           <Link
             href="/auth/signin"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white font-medium text-lg rounded-2xl transition-all duration-200"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-medium text-base transition-all duration-200"
+            style={{
+              background: "rgba(255,255,255,0.05)",
+              border: "1px solid rgba(255,255,255,0.09)",
+              color: "var(--text-secondary)",
+            }}
           >
             Sign In
           </Link>
@@ -257,37 +234,47 @@ export function Hero() {
           transition={{ duration: 0.6, delay: 1.2 }}
           className="flex flex-wrap items-center justify-center gap-6"
         >
-          {ROLES.map((role, i) => (
+          {ROLES.map((r) => (
             <Link
-              key={role.label}
-              href={role.href}
-              className="flex items-center gap-2 text-sm text-white/40 hover:text-white/70 transition-colors group"
+              key={r.label}
+              href={r.href}
+              className="flex items-center gap-2 text-xs font-medium transition-colors duration-150 group"
+              style={{ color: "var(--text-disabled)" }}
             >
               <span
-                className="w-1.5 h-1.5 rounded-full transition-transform group-hover:scale-125"
-                style={{ backgroundColor: role.color }}
+                className="w-1.5 h-1.5 rounded-full group-hover:scale-125 transition-transform"
+                style={{ background: r.color }}
               />
-              For {role.label}
+              For {r.label}
             </Link>
           ))}
         </motion.div>
       </motion.div>
 
-      {/* Bottom stats bar */}
+      {/* ── Stats bar ── */}
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 1.4 }}
-        className="absolute bottom-8 left-0 right-0 z-10 flex items-center justify-center"
+        transition={{ duration: 0.6, delay: 1.5 }}
+        className="absolute bottom-8 left-0 right-0 z-10 flex justify-center px-4"
       >
-        <div className="flex items-center gap-8 px-8 py-3 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-sm">
-          {STATS.map((stat, i) => (
+        <div
+          className="flex items-center gap-6 sm:gap-10 px-6 py-3 rounded-2xl"
+          style={{
+            background: "rgba(255,255,255,0.03)",
+            border: "1px solid rgba(255,255,255,0.06)",
+            backdropFilter: "blur(12px)",
+          }}
+        >
+          {PILLS.map((p, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="text-[#FF6B1A]">{stat.icon}</span>
-              <div className="hidden sm:block">
-                <span className="text-white text-xs font-bold">{stat.value} </span>
-                <span className="text-white/40 text-xs">{stat.label}</span>
-              </div>
+              <span style={{ color: "var(--saffron-500)" }}>{p.icon}</span>
+              <span
+                className="hidden sm:block text-xs font-mono"
+                style={{ color: "var(--text-disabled)" }}
+              >
+                {p.text}
+              </span>
             </div>
           ))}
         </div>
@@ -297,15 +284,19 @@ export function Hero() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="absolute bottom-20 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
+        transition={{ delay: 2.2, duration: 1 }}
+        className="absolute bottom-20 left-1/2 -translate-x-1/2 z-10"
       >
         <motion.div
           animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-          className="w-5 h-8 rounded-full border border-white/20 flex items-start justify-center pt-1.5"
+          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+          className="w-5 h-8 rounded-full flex items-start justify-center pt-1.5"
+          style={{ border: "1px solid rgba(255,255,255,0.12)" }}
         >
-          <div className="w-1 h-2 rounded-full bg-white/30" />
+          <div
+            className="w-1 h-2 rounded-full"
+            style={{ background: "rgba(255,255,255,0.2)" }}
+          />
         </motion.div>
       </motion.div>
     </section>

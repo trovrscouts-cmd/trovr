@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { label: "For Players", href: "/for-players" },
   { label: "For Scouts", href: "/for-scouts" },
   { label: "For Academies", href: "/for-academies" },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Pricing", href: "/#pricing" },
 ];
 
 export function Navbar() {

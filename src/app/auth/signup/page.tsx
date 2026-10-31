@@ -37,7 +37,7 @@ function SignupForm() {
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
   const [gender, setGender] = useState("");
-  const [playerRole, setPlayerRole] = useState("BATTING");
+  const [playerRole, setPlayerRole] = useState("BATSMAN");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -383,10 +383,10 @@ function SignupForm() {
                     onFocus={inputFocus}
                     onBlur={inputBlur}
                   >
-                    <option value="BATTING">Batsman</option>
-                    <option value="BOWLING">Bowler</option>
-                    <option value="BOTH">All Rounder</option>
-                    <option value="WICKETKEEPER_BATTING">Wicketkeeper</option>
+                    <option value="BATSMAN">Batsman</option>
+                    <option value="BOWLER">Bowler</option>
+                    <option value="ALL_ROUNDER">All Rounder</option>
+                    <option value="WICKET_KEEPER">Wicketkeeper</option>
                   </select>
                 </div>
               )}

@@ -2,73 +2,39 @@
 
 import { useState } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { setRole } from "@/app/actions/setup";
-import { User, Star, Shield, GraduationCap, AlertCircle } from "lucide-react";
+import { User, Star, Shield, GraduationCap, AlertCircle, Loader2 } from "lucide-react";
+import Link from "next/link";
 
-const roles = [
-  {
-    id: "PLAYER",
-    label: "I'm a Cricketer",
-    desc: "Build your profile, upload clips, get discovered",
-    icon: <User className="w-8 h-8" />,
-    color: "border-[#22C55E] bg-[#22C55E]/10 text-[#22C55E]"
-  },
-  {
-    id: "COACH",
-    label: "I'm a Coach",
-    desc: "Train players, track their progress, get verified",
-    icon: <Star className="w-8 h-8" />,
-    color: "border-[#FF6B1A] bg-[#FF6B1A]/10 text-[#FF6B1A]"
-  },
-  {
-    id: "SCOUT",
-    label: "I'm a Scout / Recruiter",
-    desc: "Discover talent, shortlist players, post trials",
-    icon: <Shield className="w-8 h-8" />,
-    color: "border-[#378ADD] bg-[#378ADD]/10 text-[#378ADD]"
-  },
-  {
-    id: "ACADEMY",
-    label: "I'm an Academy",
-    desc: "Manage your roster, verify players, post trials",
-    icon: <GraduationCap className="w-8 h-8" />,
-    color: "border-[#F5C842] bg-[#F5C842]/10 text-[#F5C842]"
-  },
+const ROLES = [
+  { id: "PLAYER",  label: "Cricketer",        desc: "Build your profile, upload clips, get discovered", icon: <User className="w-6 h-6" />,          color: "var(--jade-500)",   bg: "rgba(13,160,80,0.10)",  border: "rgba(13,160,80,0.30)" },
+  { id: "COACH",   label: "Coach",             desc: "Train players, track their progress, get verified", icon: <Star className="w-6 h-6" />,          color: "var(--saffron-500)", bg: "rgba(232,106,0,0.10)",  border: "rgba(232,106,0,0.30)" },
+  { id: "SCOUT",   label: "Scout / Recruiter", desc: "Discover talent, shortlist players, post trials",   icon: <Shield className="w-6 h-6" />,        color: "var(--role-scout)",  bg: "rgba(59,130,246,0.10)", border: "rgba(59,130,246,0.30)" },
+  { id: "ACADEMY", label: "Academy",           desc: "Manage your roster, verify players, post trials",   icon: <GraduationCap className="w-6 h-6" />, color: "var(--gold-500)",   bg: "rgba(245,184,0,0.10)",  border: "rgba(245,184,0,0.30)" },
 ];
 
 export default function SetupPage() {
   const { data: session } = useSession();
-  const router = useRouter();
   const [selectedRole, setSelectedRole] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
 
-  const selectedRoleData = roles.find(r => r.id === selectedRole);
+  const selectedRoleData = ROLES.find(r => r.id === selectedRole);
 
   const handleContinue = () => {
-    if (!selectedRole) {
-      setError("Please select a role to continue.");
-      return;
-    }
+    if (!selectedRole) { setError("Please select a role to continue."); return; }
     setError("");
     setConfirmed(true);
-  };
-
-  const handleBack = () => {
-    setConfirmed(false);
-    setError("");
   };
 
   const handleSubmit = async () => {
     setLoading(true);
     setError("");
-
     try {
       const res = await setRole(selectedRole);
       if (res.success) {
-                if (res.requiresProfessionalDetails) {
+        if (res.requiresProfessionalDetails) {
           await new Promise(r => setTimeout(r, 500));
           window.location.href = "/auth/professional-details";
         } else if (res.requiresPayment) {
@@ -87,64 +53,79 @@ export default function SetupPage() {
     }
   };
 
-  // Confirmation screen
   if (confirmed && selectedRoleData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0D1F0F] p-4">
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "var(--bg-void)" }}>
         <div className="w-full max-w-md">
-          <div className="text-center mb-8">
-            <h1 className="font-heading text-4xl font-bold text-white mb-3">
-              Confirm Your Role
+          <Link href="/" className="inline-block mb-12">
+            <div className="font-heading text-2xl tracking-widest" style={{ color: "var(--text-primary)" }}>
+              TROVR<span style={{ color: "var(--saffron-500)" }}>.</span>
+            </div>
+          </Link>
+
+          <div className="mb-8">
+            <h1 className="font-heading mb-2" style={{ fontSize: "clamp(2rem,5vw,3rem)", color: "var(--text-primary)", lineHeight: "0.95" }}>
+              CONFIRM YOUR ROLE
             </h1>
-            <p className="text-[#8B949E]">
-              Please confirm — you cannot change this later.
+            <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+              You cannot change this later.
             </p>
           </div>
 
-          <div className={`p-6 rounded-2xl border-2 mb-6 ${selectedRoleData.color}`}>
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-xl bg-white/10 flex items-center justify-center">
-                {selectedRoleData.icon}
+          {/* Selected role card */}
+          <div
+            className="flex items-center gap-4 p-5 rounded-2xl mb-5"
+            style={{ background: selectedRoleData.bg, border: `2px solid ${selectedRoleData.border}` }}
+          >
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: "rgba(255,255,255,0.10)", color: selectedRoleData.color }}>
+              {selectedRoleData.icon}
+            </div>
+            <div>
+              <div className="font-heading text-xl" style={{ color: selectedRoleData.color }}>
+                {selectedRoleData.label.toUpperCase()}
               </div>
-              <div>
-                <h2 className="font-bold text-xl text-white">{selectedRoleData.label}</h2>
-                <p className="text-[#8B949E] text-sm">{selectedRoleData.desc}</p>
-              </div>
+              <div className="text-xs mt-0.5" style={{ color: "var(--text-tertiary)" }}>{selectedRoleData.desc}</div>
             </div>
           </div>
 
+          {/* Verification notice for scout/coach */}
           {(selectedRole === "SCOUT" || selectedRole === "COACH") && (
-            <div className="bg-[#FF6B1A]/10 border border-[#FF6B1A]/30 rounded-xl p-4 mb-6 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-[#FF6B1A] shrink-0 mt-0.5" />
+            <div
+              className="p-4 rounded-2xl mb-5 flex items-start gap-3"
+              style={{ background: "rgba(232,106,0,0.08)", border: "1px solid rgba(232,106,0,0.20)" }}
+            >
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "var(--saffron-400)" }} />
               <div>
-                <p className="text-[#FF6B1A] font-bold text-sm">Verification Required</p>
-                <p className="text-[#8B949E] text-xs mt-1">
-                  Scout and Coach accounts require admin approval before you can access your dashboard. 
-                  You will need to submit your professional details and ID proof.
+                <p className="text-sm font-semibold mb-1" style={{ color: "var(--saffron-400)" }}>Admin Verification Required</p>
+                <p className="text-xs leading-relaxed" style={{ color: "var(--text-tertiary)" }}>
+                  Scout and Coach accounts require admin approval. You'll need to submit professional details and ID proof before accessing your dashboard.
                 </p>
               </div>
             </div>
           )}
 
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-4 mb-6 text-sm">
+            <div className="p-4 rounded-2xl mb-5 text-sm" style={{ background: "rgba(220,53,69,0.08)", border: "1px solid rgba(220,53,69,0.20)", color: "#F06060" }}>
               {error}
             </div>
           )}
 
           <div className="flex gap-3">
             <button
-              onClick={handleBack}
+              onClick={() => { setConfirmed(false); setError(""); }}
               disabled={loading}
-              className="flex-1 py-4 border border-[#1E3320] text-[#8B949E] hover:text-white hover:border-[#FF6B1A]/50 font-bold text-lg rounded-xl transition-all"
+              className="flex-1 py-4 rounded-2xl text-sm font-medium transition-all"
+              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "var(--text-secondary)" }}
             >
               ← Go Back
             </button>
             <button
               onClick={handleSubmit}
               disabled={loading}
-              className="flex-1 py-4 bg-[#FF6B1A] hover:bg-[#FF6B1A]/90 text-white font-bold text-lg rounded-xl disabled:opacity-40 transition-all"
+              className="flex-1 py-4 rounded-2xl text-sm font-bold text-white transition-all flex items-center justify-center gap-2"
+              style={{ background: "var(--saffron-500)", boxShadow: "0 4px 20px rgba(232,106,0,0.30)" }}
             >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               {loading ? "Setting up..." : "Confirm →"}
             </button>
           </div>
@@ -153,54 +134,66 @@ export default function SetupPage() {
     );
   }
 
-  // Role selection screen
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0D1F0F] p-4">
+    <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "var(--bg-void)" }}>
       <div className="w-full max-w-2xl">
-        <div className="text-center mb-10">
-          <h1 className="font-heading text-4xl font-bold text-white mb-3">
-            Welcome to Trovr<span className="text-[#FF6B1A]">.</span>
+        <Link href="/" className="inline-block mb-12">
+          <div className="font-heading text-2xl tracking-widest" style={{ color: "var(--text-primary)" }}>
+            TROVR<span style={{ color: "var(--saffron-500)" }}>.</span>
+          </div>
+        </Link>
+
+        <div className="mb-10">
+          <h1 className="font-heading mb-2" style={{ fontSize: "clamp(2rem,5vw,3rem)", color: "var(--text-primary)", lineHeight: "0.95" }}>
+            {session?.user?.name ? `WELCOME, ${session.user.name.split(" ")[0].toUpperCase()}.` : "WHO ARE YOU?"}
           </h1>
-          <p className="text-[#8B949E] text-lg">
-            {session?.user?.name ? `Hi ${session.user.name}! ` : ""}Select your role to set up your account.
-          </p>
-          <p className="text-[#8B949E] text-sm mt-2">
-            You can review your selection before confirming.
+          <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
+            Select your role. You can review before confirming.
           </p>
         </div>
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-4 mb-6 text-sm text-center">
+          <div className="p-4 rounded-2xl mb-6 text-sm" style={{ background: "rgba(220,53,69,0.08)", border: "1px solid rgba(220,53,69,0.20)", color: "#F06060" }}>
             {error}
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          {roles.map((r) => (
-            <button
-              key={r.id}
-              onClick={() => setSelectedRole(r.id)}
-              className={`p-6 rounded-2xl border-2 text-left transition-all hover:scale-[1.02] active:scale-[0.98] ${
-                selectedRole === r.id
-                  ? r.color
-                  : "border-[#1E3320] bg-[#152018] text-white hover:border-[#FF6B1A]/50"
-              }`}
-            >
-              <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-4 ${
-                selectedRole === r.id ? "bg-white/10" : "bg-[#1E3320]"
-              }`}>
-                {r.icon}
-              </div>
-              <h3 className="font-bold text-lg text-white mb-1">{r.label}</h3>
-              <p className="text-sm text-[#8B949E]">{r.desc}</p>
-            </button>
-          ))}
+        <div className="grid grid-cols-2 gap-3 mb-8">
+          {ROLES.map((r) => {
+            const active = selectedRole === r.id;
+            return (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setSelectedRole(r.id)}
+                className="p-5 rounded-2xl text-left transition-all duration-200 active:scale-[0.98]"
+                style={{
+                  background: active ? r.bg : "rgba(255,255,255,0.025)",
+                  border: `1px solid ${active ? r.border : "rgba(255,255,255,0.06)"}`,
+                }}
+              >
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: active ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)", color: active ? r.color : "var(--text-tertiary)" }}>
+                  {r.icon}
+                </div>
+                <div className="font-heading text-lg mb-0.5" style={{ color: active ? r.color : "var(--text-primary)" }}>
+                  {r.label.toUpperCase()}
+                </div>
+                <div className="text-xs" style={{ color: "var(--text-tertiary)" }}>{r.desc}</div>
+              </button>
+            );
+          })}
         </div>
 
         <button
           onClick={handleContinue}
           disabled={!selectedRole}
-          className="w-full py-4 bg-[#FF6B1A] hover:bg-[#FF6B1A]/90 text-white font-bold text-lg rounded-xl disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          className="w-full py-4 rounded-2xl text-sm font-bold text-white transition-all active:scale-[0.98]"
+          style={{
+            background: selectedRole ? "var(--saffron-500)" : "rgba(255,255,255,0.06)",
+            boxShadow: selectedRole ? "0 4px 20px rgba(232,106,0,0.30)" : "none",
+            color: selectedRole ? "white" : "var(--text-disabled)",
+            cursor: selectedRole ? "pointer" : "not-allowed",
+          }}
         >
           Continue →
         </button>
